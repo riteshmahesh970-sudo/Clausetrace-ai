@@ -1,27 +1,58 @@
-# ClauseTrace AI v3
+# ![ClauseTrace AI v3](docs/images/clausetrace.svg)
 
-**Find conflicting details across documents and read the exact page behind each answer.** ClauseTrace is a local Python application for reviewing notices, policies and their revisions. It combines extractive search, optical character recognition, structured comparisons and signed review exports.
+<p align="center">
+  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/actions/workflows/check.yml"><img src="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/actions/workflows/check.yml/badge.svg?branch=main" alt="Windows and Linux checks"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Python-3.12-316997?logo=python&amp;logoColor=white" alt="Python 3.12"></a>
+  <a href="#tech-stack"><img src="https://img.shields.io/badge/FastAPI-08796B?logo=fastapi&amp;logoColor=white" alt="FastAPI"></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/scikit--learn-924914?logo=scikitlearn&amp;logoColor=white" alt="scikit-learn"></a>
+  <a href="#data-and-verification"><img src="https://img.shields.io/badge/SQLite-1C5068?logo=sqlite&amp;logoColor=white" alt="SQLite"></a>
+</p>
 
-A placement office publishes a revised internship notice. The FAQ picks up the new date and stipend, but still quotes the old CGPA. Which document should a student rely on? ClauseTrace shows the disagreement, lets the reviewer record a source and keeps the reason alongside the evidence.
+<p align="center">
+  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#benchmarks">Benchmarks</a>
+</p>
 
-| Field | Original notice | Revision | FAQ |
-| --- | --- | --- | --- |
-| Application deadline | 12 Feb 2027, 5 pm | 19 Feb 2027, 5 pm | 19 Feb 2027, 5 pm |
-| Minimum CGPA | 7.5 | **7.0** | 7.5 |
-| Monthly stipend | INR 12,000 | INR 15,000 | INR 15,000 |
-| Duration | Eight weeks | Eight weeks | 8 weeks |
+**ClauseTrace AI v3** compares notices, policies and revisions on your computer. It flags conflicting details, shows the exact page behind each answer and lets you record which source you used. After setup, it runs offline without an API key.
 
-All examples are fictional. **Open `docs/index.html` in a browser for a read-only, offline demonstration.** The full application runs on a computer with Python. No paid API, external model account or cloud database is required.
+## Would a student with a 7.2 CGPA qualify?
+
+In the sample internship, a 7.2 CGPA clears the **7.0** cutoff in the [revision](samples/Internship-Revised.pdf) but falls short of the **7.5** in both the [original notice](samples/Internship-Original.pdf) and the [FAQ](samples/Placement-FAQ.pdf). The evidence map shows why a majority vote could give the wrong answer.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/evidence-map.png"><img src="docs/images/evidence-map.png" alt="Evidence map connecting three documents to the two CGPA values"></a>
+      <br><strong>Evidence map</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/review-changes.png"><img src="docs/images/review-changes.png" alt="Changes to the deadline, CGPA, required documents and stipend"></a>
+      <br><strong>Review changes</strong>
+    </td>
+  </tr>
+</table>
+
+**Try it without Python.** [Download the ZIP](https://github.com/riteshmahesh970-sudo/Clausetrace-ai/archive/refs/heads/main.zip) and extract it, then open [docs/index.html](docs/index.html) in your browser. Select **Minimum CGPA** and expand **Read source page**. This read-only demo uses the three sample PDFs. Run the full app to review your own files.
 
 ## Quick start
 
-### Windows
+Use **64-bit Python 3.12**. The first installation needs internet access for packages and OCR models. There is no separate frontend build.
 
-1. Extract the entire ZIP into a writable folder. Install 64-bit Python 3.12 with the Python launcher or add Python to PATH.
-2. Double-click **Start-ClauseTrace.cmd**. Its first run creates a private `.venv` and downloads the Python packages, including the OCR models.
-3. Keep the terminal open. Your browser opens a local address. If necessary, copy the URL from the terminal. Press Ctrl+C to stop.
+**Windows** · Extract the ZIP into a writable folder and double-click [Start-ClauseTrace.cmd](Start-ClauseTrace.cmd). The launcher creates a virtual environment, installs dependencies and opens the app.
 
-For VS Code, open the extracted ClauseTrace folder and select `.venv\Scripts\python.exe` as the interpreter. You can also start manually from the folder.
+**From source** · Clone the repository, then expand the setup instructions for your system. If you already extracted the ZIP, skip the clone and open a terminal in that folder.
+
+```bash
+git clone https://github.com/riteshmahesh970-sudo/Clausetrace-ai.git
+cd Clausetrace-ai
+```
+
+<details>
+<summary><strong>Windows PowerShell</strong></summary>
 
 ```powershell
 py -3.12 -m venv .venv
@@ -29,73 +60,124 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe ClauseTrace.py
 ```
 
-### Linux or macOS
+In VS Code, select `.venv\Scripts\python.exe` as the interpreter. Install Python with its launcher or add it to PATH. If ONNX Runtime reports a missing DLL, check the x64 Microsoft Visual C++ runtime.
+
+</details>
+
+<details>
+<summary><strong>Linux or macOS</strong></summary>
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python ClauseTrace.py
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python ClauseTrace.py
 ```
 
-Use Python 3.12 for the tested path. Python 3.10 or newer may work where compatible packages are available. A minimal Linux installation may need system libraries for OpenCV. On Windows, an ONNX Runtime DLL import error may require the x64 Microsoft Visual C++ runtime. If a virtual environment was moved, create a new one in the new folder.
+Minimal Linux installations may need system libraries for OpenCV. Recreate the virtual environment if you move the project folder.
 
-The server binds to `127.0.0.1` and tries port 8765 first. It selects another available port if necessary. `web/app.html` is a server template. Use the Python launcher to run it.
+</details>
 
-## A two-minute walkthrough
+Keep the terminal open. The app tries `http://127.0.0.1:8765` first. If that port is busy, use the address it prints. Press **Ctrl+C** to stop it.
 
-1. In **Evidence map**, choose **Minimum CGPA**. Click a source or excerpt. Its physical page opens with the matching text highlighted.
-2. Press **Review field**. Pick the revised notice and explain why you picked it, or leave the issue open with a note. Switching to another set of documents keeps its review separate.
-3. Ask **What is the minimum CGPA?** in **Ask library** with all sample documents selected. The disagreement appears above the results. Follow **See evidence** to the original field. A single-file search stays scoped to that file.
-4. In **Review changes**, compare the original and revised notices. There are three edits, one added requirement and one removal. Mark a change reviewed, filter to pending items and export the comparison.
-5. In **Evidence map → Export**, save a printable HTML report and a signed JSON export. Open the HTML in a browser to print or save as PDF. Under **File integrity**, verify the JSON file. Changing a value in a copy invalidates its signature.
-6. Try **Add documents** with `samples/Internship-Original.pdf`, `samples/Internship-Revised.pdf` and `samples/Scanned-FAQ.pdf` together. The third file contains an image of a page. Check the OCR text before relying on its numbers. The app keeps these imports separate from the sample library.
+## Features
 
-## How it works
-
-| Component | What it does |
+| Workspace | What you can do |
 | --- | --- |
-| `engine.py` | Splits pages into overlapping passages. Uses BM25, word and character TF-IDF, latent topics, query features and a logistic regression ranker. Stores local feedback and retrains after each vote. |
-| `scans.py` | Renders scanned PDF pages individually with PDFium and runs RapidOCR on the CPU. Also reads JPEG and PNG files. Only pages without an extracted text layer are candidates for PDF OCR. |
-| `evidence.py` | Applies English rules to explicit values. Normalizes dates, times, amounts and durations. Tracks source, page, quotation, OCR use and missing coverage. Reuses extraction results across reviews. |
-| `revisions.py` | Matches unchanged passages first, pairs edits by similarity and highlights word-level changes. Saves notes for each ordered pair. |
-| `ledger.py` | Records file and text fingerprints, local activity and the signing key in SQLite. |
-| `verify_report.py` | Verifies the Ed25519 signature on the canonical JSON report. Supports an independently supplied key fingerprint. |
-| `ClauseTrace.py` and `web/` | FastAPI server, input checks and browser interface. The interactive source map has a narrow-screen list view. |
-| `make_demo.py` | Builds the static, offline example from the same document parser and evidence engine. |
+| **Evidence map** | Compare 2–8 files. Follow a value to the source page, choose a reference and save a reason or leave a question open. |
+| **Review changes** | Compare two versions word by word. Filter additions, removals and edits, add notes and export a review. |
+| **Ask library** | Ask a question and get quoted passages with page numbers. Inspect ranking signals or flag a result as irrelevant. |
+| **Compare answers** | Ask the same question of two documents side by side. |
+| **Documents** | Import PDFs, PNGs, JPEGs, UTF-8 text or Markdown. Read scanned pages with CPU OCR and browse extractive summaries. |
+| **File integrity** | Compare a file with its imported fingerprint, inspect the local activity log and verify signed JSON reports. |
+| **ML lab** | Inspect model weights and compare keyword search, a weighted blend and a trained ranker on the same questions. |
 
-### Reading the results
+<details>
+<summary><strong>Walk through the sample review</strong></summary>
 
-The evidence map compares **two to eight related files**. It recognizes nine categories of English text covering application deadlines, minimum CGPA, stipends, programme duration, application fees, security deposits, minimum attendance, notice periods and payment terms. Unlabelled numbers and ambiguous formats can be missed.
+1. In **Sample library → Ask library**, leave **All documents** selected and ask *What is the minimum CGPA?* Follow **See evidence** to the conflicting values.
+2. Select the revised notice in **Evidence map → Review field** and record your reasoning. Decisions stay with that set of sources.
+3. Open **Review changes**. The two notices contain three edits, one addition and one removal. Mark one reviewed, then filter by **Pending**.
+4. Choose **Evidence map → Export → Signed evidence**. Check the JSON under **File integrity → Verify JSON**.
+5. To test OCR, import the two notices and [Scanned-FAQ.pdf](samples/Scanned-FAQ.pdf) together with **Add documents**. Check the recognized numbers against the scan.
 
-- **Values differ** means comparable extracted values disagree. A revised rule, different cohort or an extraction error could explain the difference.
-- **Values match** means the normalized values match among the sources with evidence. Agreement cannot establish accuracy.
-- **Check context** flags OCR, different currencies or pay periods, uncertain wording, multiple values in one source or other comparability issues.
-- **One source** means only one selected document supplied the field. Missing text is never counted as agreement.
+![A search for minimum CGPA flags two values above three page citations](docs/images/ask-library.png)
 
-An all-library question can warn when another source gives a different value for the leading quotation. It checks up to eight documents, including the leading result and the most recent other files. Select a specific set in the map for a deliberate review. The matching rules cannot establish which authority governs a policy.
+</details>
 
-Search answers are quoted passages. Expand a result to inspect feature contributions to the model log odds. A separate title-match adjustment may also affect final ordering. A high rank indicates relevance. It cannot establish truth. The model starts with synthetic training pairs and uses up to 500 recent local labels across both libraries. Clearing feedback restores the base model.
+<details>
+<summary><strong>Which fields and warnings does the map support?</strong></summary>
 
-## Data and verification
+The English extraction rules cover application deadlines, minimum CGPA, stipends, programme duration, application fees, security deposits, minimum attendance, notice periods and payment terms.
 
-V3 starts with its own database in `~/ClauseTrace-AI/clausetrace-v3.sqlite3`. It leaves an earlier IntelliDocs database untouched. Import original files again to capture full file fingerprints. To isolate a new review, launch with `python ClauseTrace.py --db personal/review.sqlite3`.
+- **Values differ** flags comparable values that disagree. Check the cohort, effective date and authority.
+- **Values match** means the extracted values agree. A shared mistake can still pass this check.
+- **Check context** flags OCR, uncertain wording, multiple values in one source or incompatible units and currencies.
+- **One source** means only one document supplied a value. Missing evidence never counts as agreement.
 
-- The app stores extracted text, filenames, search history, review notes, feedback, activity and a private signing key locally. Original upload bytes are discarded after processing. Protect the database and backups. SQLite contents are unencrypted.
-- **Check file** recomputes SHA-256 from a file you select and compares it with the original import. The app also compares stored text against its initial fingerprint. These checks cannot establish authorship or detect a forgery already present at import.
-- The local activity log links each record to the preceding one. Someone with full database control could replace the log, truncate its end or use the signing key. A removed document leaves its identifier and historical event commitments in the log.
-- A signed JSON export contains excerpts, source names, fingerprints, selected references and notes. The signature covers the report data. A recipient should confirm the signing key fingerprint through a trusted, separate channel. A key bundled in an unfamiliar report cannot establish identity by itself.
-- The HTML and printed PDF are unsigned reading copies. Keep the JSON for verification. Separate exports have independent timestamps. Check all exports before sharing.
-- This is a single-user application. Keep it bound to localhost. Avoid untrusted documents and never publish your database, personal files or private exports.
+Library-wide search checks the leading quote against up to seven other recent documents. For a specific comparison, choose the sources in **Evidence map**.
 
-To verify a report in the terminal, copy the expected fingerprint from a trusted workspace's File integrity screen.
+</details>
 
-```bash
-python verify_report.py ClauseTrace-Evidence.json --fingerprint YOUR_TRUSTED_FINGERPRINT
+## Tech stack
+
+| Layer | Technology | Where to start |
+| --- | --- | --- |
+| Browser interface | HTML, CSS, JavaScript, SVG | [web/](web/) |
+| Local API | Python, FastAPI, Pydantic, Uvicorn | [ClauseTrace.py](ClauseTrace.py) |
+| PDF and image processing | pypdf, PDFium, Pillow, RapidOCR, ONNX Runtime | [scans.py](scans.py) · [engine.py](engine.py) |
+| Search and ranking | NumPy, scikit-learn, BM25, TF-IDF, truncated SVD, logistic regression | [engine.py](engine.py) |
+| Comparison | English extraction rules, value normalization, text similarity and word-level differences | [evidence.py](evidence.py) · [revisions.py](revisions.py) |
+| Storage and integrity | SQLite, SHA-256, Ed25519 | [ledger.py](ledger.py) · [verify_report.py](verify_report.py) |
+| Testing | unittest and GitHub Actions on Windows and Linux | [Tests](tests/) · [Workflow](.github/workflows/check.yml) |
+
+## Architecture
+
+The browser talks to a local FastAPI server. Each passage keeps its document and page number, so search, comparison and review can use the same source text.
+
+```mermaid
+flowchart TD
+    F["Document import"] --> T["Extract text by page"]
+    T -->|Readable text| L["Local document library"]
+    T -->|Image or scanned page| O["CPU OCR"]
+    O --> L
+    L --> Q["Rank passages"]
+    L --> E["Compare field values"]
+    L --> D["Align two versions"]
+    Q --> R["Review cited pages"]
+    E --> R
+    D --> R
+    classDef core fill:#10353c,stroke:#42847f,color:#ffffff
+    classDef action fill:#e0f7ef,stroke:#2c8b7c,color:#103c36
+    classDef input fill:#f0f0fc,stroke:#7976b4,color:#333264
+    class F,L,R core
+    class Q,E,D action
+    class T,O input
 ```
 
-## Tests and measurements
+**How search learns.** The ranker starts with fictional question and passage pairs. It combines seven signals, including BM25, word and character TF-IDF, topic similarity and term coverage. Each vote refits the model using up to 500 recent labels across both libraries. A title match can also affect ordering. Weak evidence can produce **No clear match**.
 
-Run these from the project folder after activating the environment. On Windows, replace `python` with `.\.venv\Scripts\python.exe` if necessary.
+**How comparison works.** The evidence map normalizes explicit values such as *eight weeks* and *8 weeks*. Revision review first matches unchanged passages, then pairs similar passages and highlights the words that changed. A reviewer decides which document applies.
+
+## Benchmarks
+
+[Recorded results](docs/demo-results.json) · [Timing samples](docs/demo-speed.json) · [Latest CI runs](https://github.com/riteshmahesh970-sudo/Clausetrace-ai/actions/workflows/check.yml)
+
+| Check on the bundled examples | Result |
+| --- | ---: |
+| Correct handbook page ranked first | 14 / 15 |
+| Correct handbook page in the top three | 15 / 15 |
+| Unsupported handbook questions declined | 5 / 5 |
+| PDF answers with the required quote and page | 9 / 9 |
+| Unsupported PDF questions declined | 4 / 4 |
+| Three-document comparison | 12 excerpts, 3 differences, 1 match |
+
+All three ranking methods tied on this small fictional set. The correct page for the South Campus study-room question ranked second, and the app declined to answer. These examples cannot establish accuracy on unseen files. The first OCR request also loads models, so it can take longer than text search.
+
+<details>
+<summary><strong>Run the tests and rebuild the offline demo</strong></summary>
+
+Run from the project root with the virtual environment active. In PowerShell you can replace `python` with `.\.venv\Scripts\python.exe`.
 
 ```bash
 python ClauseTrace.py --self-test
@@ -103,26 +185,17 @@ python -m unittest discover -s tests -v
 python evaluate.py
 python measure_speed.py
 python make_demo.py
+git diff --exit-code -- docs/index.html
 ```
 
-The included workflow runs the checks on Windows and Linux after a push. The local development run used Linux, Python 3.12 and Chromium.
+CI runs the 14 self-checks, 34 unit tests, evaluation and demo freshness check on pushes and pull requests. The speed measurement is a separate local exercise. Edit [the demo template](web/example.html) and rebuild it with [make_demo.py](make_demo.py) to update the offline example.
 
-| Local check | Result |
-| --- | --- |
-| Startup and retrieval checks | 14 passed |
-| Regression tests, including mixed PDF, JPEG and PNG OCR | 34 passed |
-| Answerable questions with the correct first page | 14/15 for BM25, hybrid and logistic regression |
-| Correct page among the first three | 15/15 for all three methods |
-| Unsupported handbook questions declined | 5/5 |
-| Sample PDF results with the required quote and page | 9/9 |
-| Unsupported sample PDF questions declined | 4/4 |
-| Three-document sample | 12 cited excerpts, 3 differing fields, 1 matching field |
+</details>
 
-The three rankers tied on the small handbook set. The South Campus study-room question ranked the right page second and was declined. These are development checks on fictional examples. They cannot establish general accuracy on new documents. See `docs/demo-results.json` and `docs/demo-speed.json` for the measured outputs. The first OCR run loads models and can take considerably longer than a text search.
+<details>
+<summary><strong>Evaluate your own documents</strong></summary>
 
-### Evaluate your own documents
-
-Copy `samples/checks.json` to a private `personal` folder alongside your documents. Label the questions before running the evaluation. Each row contains the question, zero-based file index, one-based physical page and a required exact phrase. Use page 0 with an empty phrase for an absent answer.
+Copy [samples/checks.json](samples/checks.json) into a private `personal/` folder alongside the files. Label each question before running the test. Supply the file index starting at zero, the physical page starting at one and an exact phrase. Page zero and an empty phrase indicate an absent answer.
 
 ```json
 {
@@ -138,12 +211,37 @@ Copy `samples/checks.json` to a private `personal` folder alongside your documen
 python evaluate.py personal/checks.json --output personal/results.json
 ```
 
-The evaluator uses an in-memory collection. Keep a second set of documents unseen for final evaluation.
+The evaluator uses an in-memory library. Keep the results private because they include excerpts. Reserve separate, unseen documents for the final check.
 
-## Operating limits
+</details>
 
-- Each file can contain up to 12 MiB, 250 pages, 750,000 extracted characters and 2,200 passages. The library holds 25 uploads and 5,000 passages. A revision comparison supports 2,400 segments on each side.
-- Inputs include PDF, UTF-8 TXT, Markdown, JPEG and PNG. Image inputs are limited to 20 megapixels. Split a PDF if more than ten pages require OCR. Handwriting, complex tables, skewed scans, mixed text/image pages and broken text layers can lose important details.
-- Each field keeps up to 12 excerpts per document. Long segments over 600 characters and ambiguous candidates may be skipped. The coverage panel reports known skips and unreadable pages. Unrecognized wording can still be missed.
-- Revision matching ignores simple moves. Large rewrites may appear as additions and removals. Always review the original pages before making decisions.
+## Data and verification
 
+**Single-user, local storage.** The unencrypted database at `~/ClauseTrace-AI/clausetrace-v3.sqlite3` contains extracted text, filenames, history, feedback, review notes, activity and a private signing key. The app discards original upload bytes after processing. Protect the database and backups, keep the server on localhost and review exports before sharing them.
+
+<details>
+<summary><strong>Check an original file or a signed report</strong></summary>
+
+- **Check file** recomputes the SHA-256 fingerprint and compares it with the import. Stored text has its own fingerprint. This can detect later changes but cannot establish who wrote a file or whether it was genuine at import.
+- The activity log links each event to the previous one. Someone with full database access could truncate or replace the log or use the signing key. Removing a document leaves its identifier and historical event records.
+- **Signed evidence** exports JSON with excerpts, source names, fingerprints and notes. Printable HTML and PDF copies are unsigned. Each export has its own timestamp.
+
+Obtain the expected key fingerprint independently from the trusted workspace's **File integrity** screen. Replace the placeholder below before running the command.
+
+```bash
+python verify_report.py ClauseTrace-Evidence.json --fingerprint YOUR_TRUSTED_FINGERPRINT
+```
+
+The public key inside an unfamiliar report cannot establish the signer's identity by itself. To isolate a review, launch with `python ClauseTrace.py --db personal/review.sqlite3`. V3 leaves older IntelliDocs databases untouched. Reimport original files to capture their fingerprints.
+
+</details>
+
+<details>
+<summary><strong>File limits and known failure cases</strong></summary>
+
+- Each file can contain up to 12 MiB, 250 pages, 750,000 extracted characters and 2,200 passages. The library holds 25 uploads and 5,000 passages.
+- Images are limited to 20 megapixels. Split PDFs that need OCR on more than ten pages. Only PDF pages without extracted text are OCR candidates. Check handwriting, skewed scans, tables and mixed text/image pages manually.
+- Each field keeps up to 12 excerpts per document. Ambiguous wording, unlabelled numbers and segments over 600 characters may be missed. Check **Extraction coverage** for known skips or unreadable pages.
+- Revision review supports 2,400 segments per version. It ignores simple moves and layout changes. Large rewrites may appear as separate additions and removals.
+
+</details>
