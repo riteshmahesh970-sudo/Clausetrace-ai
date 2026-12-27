@@ -1,0 +1,418 @@
+{
+  "handbooks": {
+    "metrics": [
+      {
+        "method": "BM25",
+        "top1": 14,
+        "top3": 15,
+        "mrr": 0.967
+      },
+      {
+        "method": "Hybrid",
+        "top1": 14,
+        "top3": 15,
+        "mrr": 0.967
+      },
+      {
+        "method": "ML ranker",
+        "top1": 14,
+        "top3": 15,
+        "mrr": 0.967
+      }
+    ],
+    "known": 15,
+    "unknown": 5,
+    "declined": 5,
+    "answered": 14,
+    "rows": [
+      {
+        "question": "What time does the North Campus reading room close on weekdays?",
+        "doc": "north",
+        "page": 1,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "North Campus Handbook · p. 1"
+      },
+      {
+        "question": "What is the South Campus study room booking limit?",
+        "doc": "south",
+        "page": 1,
+        "ranks": [
+          2,
+          2,
+          2
+        ],
+        "accepted": false,
+        "right": false,
+        "returned": "Declined"
+      },
+      {
+        "question": "Where can I get an accessible copy of a textbook?",
+        "doc": "north",
+        "page": 3,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "North Campus Handbook · p. 3"
+      },
+      {
+        "question": "How can I reserve the podcast studio?",
+        "doc": "north",
+        "page": 4,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "North Campus Handbook · p. 4"
+      },
+      {
+        "question": "How much does a replacement library card cost?",
+        "doc": "south",
+        "page": 2,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "South Campus Handbook · p. 2"
+      },
+      {
+        "question": "How long can I borrow a camera?",
+        "doc": "lab",
+        "page": 3,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 3"
+      },
+      {
+        "question": "What does a camera kit include?",
+        "doc": "lab",
+        "page": 3,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 3"
+      },
+      {
+        "question": "How do I book a 3D printer?",
+        "doc": "lab",
+        "page": 2,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 2"
+      },
+      {
+        "question": "Which file should I upload to the print queue?",
+        "doc": "lab",
+        "page": 2,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 2"
+      },
+      {
+        "question": "When are project proposals due?",
+        "doc": "lab",
+        "page": 4,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 4"
+      },
+      {
+        "question": "What must a proposal include?",
+        "doc": "lab",
+        "page": 4,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 4"
+      },
+      {
+        "question": "How long is each team given to present a prototype?",
+        "doc": "lab",
+        "page": 4,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 4"
+      },
+      {
+        "question": "How do I get independent access to the maker lab?",
+        "doc": "lab",
+        "page": 1,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 1"
+      },
+      {
+        "question": "How long can I keep the robotics kit?",
+        "doc": "lab",
+        "page": 3,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "Maker Lab Field Guide · p. 3"
+      },
+      {
+        "question": "When are South Campus laptop renewals unavailable?",
+        "doc": "south",
+        "page": 3,
+        "ranks": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true,
+        "right": true,
+        "returned": "South Campus Handbook · p. 3"
+      },
+      {
+        "question": "Who won the football championship?",
+        "doc": "",
+        "page": 0,
+        "ranks": [
+          0,
+          0,
+          0
+        ],
+        "accepted": false,
+        "right": false,
+        "returned": "Declined"
+      },
+      {
+        "question": "What is the tuition refund deadline?",
+        "doc": "",
+        "page": 0,
+        "ranks": [
+          0,
+          0,
+          0
+        ],
+        "accepted": false,
+        "right": false,
+        "returned": "Declined"
+      },
+      {
+        "question": "How much is a scholarship worth?",
+        "doc": "",
+        "page": 0,
+        "ranks": [
+          0,
+          0,
+          0
+        ],
+        "accepted": false,
+        "right": false,
+        "returned": "Declined"
+      },
+      {
+        "question": "What are the campus cafeteria prices?",
+        "doc": "",
+        "page": 0,
+        "ranks": [
+          0,
+          0,
+          0
+        ],
+        "accepted": false,
+        "right": false,
+        "returned": "Declined"
+      },
+      {
+        "question": "Where is the laptop assembly factory?",
+        "doc": "",
+        "page": 0,
+        "ranks": [
+          0,
+          0,
+          0
+        ],
+        "accepted": false,
+        "right": false,
+        "returned": "Declined"
+      }
+    ]
+  },
+  "document_checks": {
+    "counts": {
+      "correct_excerpt": 9,
+      "wrong_excerpt": 0,
+      "missed": 0,
+      "correct_decline": 4,
+      "false_accept": 0
+    },
+    "rows": [
+      {
+        "question": "When is the application deadline?",
+        "file": "Internship-Original.pdf",
+        "expected_page": 1,
+        "required_text": "12 February 2027",
+        "returned_page": 1,
+        "excerpt": "The application deadline is 12 February 2027 at 5 pm.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "When is the application deadline?",
+        "file": "Internship-Revised.pdf",
+        "expected_page": 1,
+        "required_text": "19 February 2027",
+        "returned_page": 1,
+        "excerpt": "The application deadline is 19 February 2027 at 5 pm.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "What is the minimum CGPA?",
+        "file": "Internship-Original.pdf",
+        "expected_page": 1,
+        "required_text": "7.5",
+        "returned_page": 1,
+        "excerpt": "The minimum CGPA for applicants is 7.5.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "What is the minimum CGPA?",
+        "file": "Internship-Revised.pdf",
+        "expected_page": 1,
+        "required_text": "7.0",
+        "returned_page": 1,
+        "excerpt": "The minimum CGPA for applicants is 7.0.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "How much is the monthly stipend?",
+        "file": "Internship-Original.pdf",
+        "expected_page": 2,
+        "required_text": "12,000",
+        "returned_page": 2,
+        "excerpt": "Selected interns receive a monthly stipend of INR 12,000.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "How much is the monthly stipend?",
+        "file": "Internship-Revised.pdf",
+        "expected_page": 2,
+        "required_text": "15,000",
+        "returned_page": 2,
+        "excerpt": "Selected interns receive a monthly stipend of INR 15,000.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "Who covers travel costs?",
+        "file": "Internship-Revised.pdf",
+        "expected_page": 2,
+        "required_text": "Interns cover their own travel costs",
+        "returned_page": 2,
+        "excerpt": "Interns cover their own travel costs.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "How long does the internship last?",
+        "file": "Internship-Original.pdf",
+        "expected_page": 2,
+        "required_text": "eight weeks",
+        "returned_page": 2,
+        "excerpt": "The internship lasts eight weeks.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "What should applicants bring to the interview?",
+        "file": "Internship-Original.pdf",
+        "expected_page": 2,
+        "required_text": "printed copy",
+        "returned_page": 2,
+        "excerpt": "Bring a printed copy of the application to the interview.",
+        "status": "correct_excerpt"
+      },
+      {
+        "question": "What is the interview location?",
+        "file": "Internship-Revised.pdf",
+        "expected_page": 0,
+        "required_text": "",
+        "returned_page": 0,
+        "excerpt": "",
+        "status": "correct_decline"
+      },
+      {
+        "question": "When is the technical interview?",
+        "file": "Internship-Original.pdf",
+        "expected_page": 0,
+        "required_text": "",
+        "returned_page": 0,
+        "excerpt": "",
+        "status": "correct_decline"
+      },
+      {
+        "question": "What is the phone number for the placement office?",
+        "file": "Internship-Original.pdf",
+        "expected_page": 0,
+        "required_text": "",
+        "returned_page": 0,
+        "excerpt": "",
+        "status": "correct_decline"
+      },
+      {
+        "question": "Which programming languages are required?",
+        "file": "Internship-Revised.pdf",
+        "expected_page": 0,
+        "required_text": "",
+        "returned_page": 0,
+        "excerpt": "",
+        "status": "correct_decline"
+      }
+    ]
+  }
+}
