@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ClauseTrace AI • Local workspace</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /*__STYLES__*/
+    </style>
+  </head>
+  <body>
+    <aside id="side">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#80e7ce" />
+          <path d="M9 10h12l6 6v10H9z" stroke="#102f35" stroke-width="2" fill="none" />
+          <path d="M14 15h4m-4 5h8" stroke="#102f35" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="26" cy="25" r="5" fill="white" stroke="#102f35" stroke-width="1.8" />
+        </svg>
+        <div>ClauseTrace <span>AI</span></div>
+      </div>
+      <select id="space" aria-label="Library">
+        <option value="demo">Sample library</option>
+        <option value="mine">My documents</option>
+      </select>
+      <nav id="nav" aria-label="Main"></nav>
+      <div class="spread" style="margin:0 7px">
+        <b class="eyebrow muted">Recent searches</b><button class="flat" id="clear">Clear</button>
+      </div>
+      <div id="recent"></div>
+      <div class="sidefoot">
+        <div class="row small"><span class="dot"></span>Local workspace</div>
+        <p class="small mt">Files are processed on this computer.</p>
+      </div>
+    </aside>
+    <div id="veil" hidden></div>
+    <main>
+      <header class="bar">
+        <div class="row">
+          <button id="menu" class="mobile square" aria-label="Open menu"></button
+          ><span class="crumb">Workspace <b>/</b></span
+          ><b class="where" id="location">Review changes</b>
+        </div>
+        <button class="primary" id="upload">Add documents</button>
+      </header>
+      <section id="content" tabindex="-1"></section>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <input hidden type="file" id="files" accept=".pdf,.txt,.md,.jpg,.jpeg,.png" multiple />
+    <input hidden type="file" id="recheckFile" />
+    <input hidden type="file" id="verifyFile" accept="application/json,.json" />
+    <script nonce="__LOCAL_TOKEN__">
+      /*__SCRIPTS__*/
+    </script>
+  </body>
+</html>
