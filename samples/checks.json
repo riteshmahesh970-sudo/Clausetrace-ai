@@ -1,0 +1,18 @@
+{
+  "files": ["Internship-Original.pdf", "Internship-Revised.pdf"],
+  "questions": [
+    ["When is the application deadline?", 0, 1, "12 February 2027"],
+    ["When is the application deadline?", 1, 1, "19 February 2027"],
+    ["What is the minimum CGPA?", 0, 1, "7.5"],
+    ["What is the minimum CGPA?", 1, 1, "7.0"],
+    ["How much is the monthly stipend?", 0, 2, "12,000"],
+    ["How much is the monthly stipend?", 1, 2, "15,000"],
+    ["Who covers travel costs?", 1, 2, "Interns cover their own travel costs"],
+    ["How long does the internship last?", 0, 2, "eight weeks"],
+    ["What should applicants bring to the interview?", 0, 2, "printed copy"],
+    ["What is the interview location?", 1, 0, ""],
+    ["When is the technical interview?", 0, 0, ""],
+    ["What is the phone number for the placement office?", 0, 0, ""],
+    ["Which programming languages are required?", 1, 0, ""]
+  ]
+}
