@@ -27,6 +27,8 @@ try:
     from evidence_report import render_report
     from compare_files import summary as review_summary
     from verify_report import verify
+    from inspection import inspect_files
+    from research import Research
 except ImportError as exc:
     raise SystemExit(
         "Install the packages with python -m pip install -r requirements.txt\n" + str(exc)
@@ -41,11 +43,11 @@ UI = (
     web_asset("app.html")
     .replace(
         "/*__STYLES__*/",
-        web_asset("base.css") + "\n" + web_asset("review.css") + "\n" + web_asset("trace.css"),
+        web_asset("base.css") + "\n" + web_asset("review.css") + "\n" + web_asset("trace.css") + "\n" + web_asset("investigate.css"),
     )
     .replace(
         "/*__SCRIPTS__*/",
-        web_asset("app.js") + "\n" + web_asset("trace.js") + "\n" + web_asset("review.js"),
+        web_asset("app.js") + "\n" + web_asset("trace.js") + "\n" + web_asset("investigate.js") + "\n" + web_asset("review.js"),
     )
 )
 
@@ -73,10 +75,10 @@ class Resolution(Selection):
     note: str = Field(default="", max_length=1000)
 
 
-async def read_payload(request):
+async def read_payload(request, limit=MAX_BYTES):
     data = bytearray()
     async for chunk in request.stream():
-        if len(data) + len(chunk) > MAX_BYTES:
+        if len(data) + len(chunk) > limit:
             raise HTTPException(413, "Each file can be up to 12 MB.")
         data.extend(chunk)
     if not data:
@@ -88,6 +90,7 @@ async def read_payload(request):
 def create_app(path=DATA_PATH):
     store = Store(path)
     reviews = ReviewBook(store)
+    research = Research()
     evidence = EvidenceBook(store, ROOT / "samples")
     ledger = store.ledger
 
@@ -96,10 +99,11 @@ def create_app(path=DATA_PATH):
         try:
             yield
         finally:
+            research.drafter.close()
             store.db.close()
 
     app = FastAPI(
-        title="ClauseTrace AI", version="4.0", docs_url=None, redoc_url=None,
+        title="ClauseTrace AI", version="5.0", docs_url=None, redoc_url=None,
         openapi_url=None, lifespan=lifespan
     )
     token = secrets.token_urlsafe(24)
@@ -119,7 +123,7 @@ def create_app(path=DATA_PATH):
             return JSONResponse({"detail": "Open the app from its local address."}, 403)
         path = request.url.path
         # Uvicorn validates HTTP framing. File routes count actual streamed bytes.
-        binary = path in ("/api/upload", "/api/verify") or path.startswith("/api/match/")
+        binary = path in ("/api/upload", "/api/inspect", "/api/verify") or path.startswith("/api/match/")
         if request.method == "POST" and not binary:
             size = request.headers.get("content-length", "")
             if not size.isdecimal() or "transfer-encoding" in request.headers:
@@ -153,6 +157,19 @@ def create_app(path=DATA_PATH):
     def state():
         with store.lock:
             return store.state()
+
+    @app.get("/api/inspect/sample")
+    def inspect_sample():
+        paths = [ROOT / "samples" / f"Internship-{name}.pdf" for name in ("Original", "Revised")]
+        return inspect_files(*(p.read_bytes() for p in paths), previews=True)
+
+    @app.post("/api/inspect")
+    async def inspect(request: Request, split: int = Query(default=0, ge=0, le=MAX_BYTES)):
+        data = await read_payload(request, MAX_BYTES + split)
+        if split and split >= len(data):
+            raise ValueError("Choose a nonempty second file.")
+        return await run_in_threadpool(inspect_files, data[:split] if split else data,
+                                       data[split:] if split else None, previews=True)
 
     @app.post("/api/upload")
     async def upload(request: Request, name: str = Query(min_length=1, max_length=180)):
@@ -194,6 +211,10 @@ def create_app(path=DATA_PATH):
         with store.lock:
             (title, _), index = store.by_doc(doc)
             return {"title": title, "lines": index.summary(doc)}
+
+    @app.post("/api/research")
+    def research_ask(body: ResearchQuestion):
+        return research.ask(store, body.q, body.sample, body.doc, body.previous, body.draft)
 
     @app.post("/api/ask")
     def ask(body: Question):
@@ -302,6 +323,11 @@ class Question(BaseModel):
     q: str = Field(min_length=1, max_length=500)
     sample: bool = True
     doc: str = ""
+
+
+class ResearchQuestion(Question):
+    draft: bool = True
+    previous: str = Field(default="", max_length=500)
 
 
 class Comparison(Question):

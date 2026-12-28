@@ -100,7 +100,7 @@ def regressions(base, check, policy, bundled=True):
     if bundled and (counts["correct_excerpt"] != 9 or counts["correct_decline"] != 4
                     or any(counts[k] for k in ("wrong_excerpt", "missed", "false_accept"))):
         failures.append("bundled PDF excerpts or declines")
-    if policy["total"] != 21 or policy["correct"] != policy["total"]:
+    if policy["total"] != 33 or policy["correct"] != policy["total"]:
         failures.append("policy classification")
     return failures
 

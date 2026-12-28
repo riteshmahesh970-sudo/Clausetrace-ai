@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from ledger import now
+from obligations import TOPICS, permissions, policy_reasons
 from verify_report import canonical, digest
 
 FIELDS = {
@@ -23,6 +24,8 @@ FIELDS = {
     "probation": "Probation period",
     "retention": "Data retention",
     "refund": "Refund window",
+    "salary": "Salary",
+    **{key: topic[0] for key, topic in TOPICS.items()},
 }
 STATUSES = {
     "different": "Values differ",
@@ -161,6 +164,7 @@ def period(s):
 def candidates(sentence):
     """Match explicit labels only. Never extrapolate missing currency, date or units."""
     s = sentence.lower()
+    yield from permissions(sentence)
     if re.search(
         r"\b(?:apply by|applications? (?:deadline|close|due|must be submitted)|last date to apply|deadline (?:for applications|to apply)|closing date for applications)\b",
         s,
@@ -183,11 +187,12 @@ def candidates(sentence):
     amounts = [
         k
         for k, label in (
+            ("salary", "salary"),
             ("stipend", "stipend"),
             ("fee", "application fee"),
             ("deposit", "security deposit"),
         )
-        if label in s
+        if re.search(r"\b" + label + r"\b", s)
     ]
     for field in amounts:
         yield field, money(s) if len(amounts) == 1 else None
@@ -237,7 +242,7 @@ def extract(pages, omitted=None):
                     context = re.sub(r"(?<=\d)\s*/\s*10\b", "", context)
                 if field in ("cgpa", "attendance"):
                     context = context.replace("at least", "")
-                risky = bool(CAUTION.search(context))
+                risky = field not in TOPICS and bool(CAUTION.search(context))
                 claims.append(dict(field=field, value=value, quote=quote, page=page, caution=risky))
     return claims, skipped
 
@@ -257,7 +262,14 @@ def assess(field, refs, incomplete=False):
     if any(len(values) > 1 for values in by_source.values()):
         reasons.append("One document gives multiple values for this field.")
     values = {r["value"] for r in refs}
-    if field in {"stipend", "fee", "deposit"}:
+    if field in TOPICS:
+        reasons.extend(policy_reasons(field, refs))
+    if field == "salary":
+        basis = {tuple(re.findall(r"\b(?:base|net|gross|basic|fixed|starting|take.home)\b", r["quote"].casefold()))
+                 for r in refs}
+        if len(basis) > 1 or any(" / " not in v for v in values):
+            reasons.append("Salary bases differ or a pay period is missing.")
+    if field in {"stipend", "fee", "deposit", "salary"}:
         if len({v.split()[0] for v in values}) > 1:
             reasons.append("Currencies differ or use different symbols.")
         if len({v.partition(" / ")[2] for v in values}) > 1:
@@ -275,6 +287,8 @@ def assess(field, refs, incomplete=False):
         return "context", reasons
     if len(values) == 1:
         return "aligned", ["The extracted values agree across the cited sources."]
+    if field in TOPICS:
+        return "different", ["The quoted rules appear to conflict for the same audience. Confirm dates and scope."]
     return "different", ["The cited sources give different values on the same basis."]
 
 
@@ -375,7 +389,7 @@ class EvidenceBook:
             sample=sample,
             sources=sources,
             groups=groups,
-            engine_version="4.0",
+            engine_version="5.0",
             counts=dict(Counter(g["status"] for g in groups)),
         )
 

@@ -1,11 +1,14 @@
 """CPU OCR. Never rasterize an entire PDF at once."""
 
 import io
+import os
 import threading
 from contextlib import closing
 
 import numpy as np
 
+# Suppress initialization events before any import of ONNX Runtime or RapidOCR.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 LOCK = threading.Lock()
 MAX_SCANS = 10
 MAX_PIXELS = 20_000_000
