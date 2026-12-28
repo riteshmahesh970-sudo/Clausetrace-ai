@@ -1,4 +1,5 @@
 // Evidence explorer. Compare only the files explicitly shown in the source picker.
+let fieldFilter = "all";
 let trace = null,
   traceError = "",
   fieldIndex = 0,
@@ -28,6 +29,7 @@ const activeTitle =
 async function openTrace(preferred = [], field = "") {
   const run = ++seq;
   fieldIndex = 0;
+  fieldFilter = "all";
   trace = null;
   traceError = "";
   const audit = view === "audit";
@@ -94,21 +96,48 @@ function coverage() {
   const ocr = trace.sources.some((d) => d.ocr_pages.length);
   const blank = trace.sources.some((d) => d.blank_pages.length);
   return `<details class="coverage" ${skipped || absent || ocr || blank ? "open" : ""}><summary>Extraction coverage · ${trace.sources.reduce((n, d) => n + d.matches, 0)} excerpts${skipped ? " · " + skipped + " skipped" : ""}${ocr ? " · Check OCR" : ""}${blank ? " · Missing page text" : ""}</summary>
- <p class="small">English rules look for application deadlines, minimum CGPA, stipends, programme duration, application fees, deposits, attendance, notice periods and payment terms. Unclear, long or excess excerpts may be skipped. Confirm the dates, audience and source authority yourself.</p>
+ <p class="small">English rules look for application deadlines, minimum CGPA, stipends, programme duration, application fees, deposits, attendance, notice periods, payment terms, probation periods, data retention and refund windows. Unclear, long or excess excerpts may be skipped. Confirm the dates, audience and source authority yourself.</p>
  ${trace.sources.map((s, i) => `<p class="small any"><b>${letter(i)} · ${esc(s.name)}</b> · ${s.matches} excerpts · ${s.skipped} skipped ${s.ocr_pages.length ? " · OCR on page " + s.ocr_pages.join(", ") : ""} ${s.blank_pages.length ? " · Missing text on page " + s.blank_pages.join(", ") : ""}</p>`).join("")}</details>`;
+}
+function needsAttention(group) {
+  return !group.decision?.ref && (group.status !== "aligned" || group.missing_sources.length);
+}
+function visibleFields(groups) {
+  return groups.map((g, i) => i).filter((i) => {
+    if (fieldFilter === "attention") return needsAttention(groups[i]);
+    if (fieldFilter === "reviewed") return groups[i].decision?.ref;
+    return true;
+  });
+}
+function fieldFilters(groups) {
+  const filters = [
+    ["all", "All fields", groups.length],
+    ["attention", "Needs review", groups.filter(needsAttention).length],
+    ["reviewed", "Reviewed", groups.filter((g) => g.decision?.ref).length],
+  ];
+  return '<div class="fieldfilters" role="group" aria-label="Filter evidence">' +
+    filters.map(([id, name, count]) =>
+      '<button data-fields="' + id + '" aria-pressed="' + (id === fieldFilter) + '">' +
+      name + ' <span>' + count + '</span></button>').join("") + "</div>";
 }
 function mapView() {
   const head = activeTitle();
   if (basket().length < 2) return head + empty(2);
   if (!trace) return head + loadingTrace();
-  const { groups, sources, counts } = trace,
-    g = currentGroup();
-  if (!g)
+  const { groups, sources, counts } = trace;
+  if (!groups.length)
     return (
       head +
       `<div class="empty"><h2>No supported fields found</h2><p class="muted">Try comparing the wording or searching for a particular question.</p><button class="secondary" data-go="revisions">Review changes</button></div>` +
       coverage()
     );
+  const visible = visibleFields(groups), filters = fieldFilters(groups);
+  if (!visible.length)
+    return head + filters + '<div class="empty" role="status"><h2>No fields in this view</h2>' +
+      '<p>Check all fields and extraction coverage before deciding.</p>' +
+      '<button class="secondary" data-fields="all">Show all fields</button></div>' + coverage();
+  if (!visible.includes(fieldIndex)) fieldIndex = visible[0];
+  const g = currentGroup();
   const reviewCount = groups.filter((item) => item.decision?.ref).length;
   const vals = [...new Set(g.refs.map((r) => r.value))],
     picked = g.refs.find((r) => r.ref === g.decision?.ref);
@@ -136,13 +165,14 @@ function mapView() {
   return (
     head +
     `<div class="statsbar">${statistics.map(([n, label, ic, c]) => `<div><span class="statpic ${c}">${icon(ic)}</span><div><b>${n}</b><span>${label}</span></div></div>`).join("")}</div>
- <div class="mapgrid"><div class="fieldlist"><div class="subcap">Fields <small>${groups.length}</small></div><div class="fieldbuttons">
- ${groups.map((x, i) => `<button data-field="${i}" aria-pressed="${i === fieldIndex}" class="fieldbtn ${i === fieldIndex ? "chosenfield" : ""}"><span class="grow"><b>${esc(x.label)}</b><span class="fieldflag ${x.status}">${x.description}</span></span>${x.decision?.ref ? icon("check") : icon("arrow")}</button>`).join("")}</div>
+ ${filters}
+ <div class="mapgrid"><div class="fieldlist"><div class="subcap">Fields <small>${visible.length}</small></div><div class="fieldbuttons">
+ ${visible.map((i) => { const x = groups[i]; return `<button data-field="${i}" aria-pressed="${i === fieldIndex}" class="fieldbtn ${i === fieldIndex ? "chosenfield" : ""}"><span class="grow"><b>${esc(x.label)}</b><span class="fieldflag ${x.status}">${x.description}</span></span>${x.decision?.ref ? icon("check") : icon("arrow")}</button>`; }).join("")}</div>
  <div class="maphelp">${icon("audit")}<p>Matching values can still be wrong. Check which document applies before you choose.</p></div></div>
  <div class="mapbox"><div class="mapheading spread wrap"><div><div class="row wrap"><h2>${esc(g.label)}</h2>${tag(g)}</div><p class="small">${uniqueDocs} of ${sources.length} sources · ${vals.length} distinct value${vals.length === 1 ? "" : "s"}${g.refs.some((r) => r.ocr) ? " · Check OCR" : ""}</p></div>
  <button class="secondary" data-resolution="1">${icon("note")} ${g.decision ? "Edit review" : "Review field"}</button></div>
  ${compact ? `<div class="flow" id="flow"><div class="sourcepoints">${lines}</div><svg id="wires" aria-hidden="true"></svg><div class="valuepoints">${valueNodes}</div></div>` : ""}
- ${g.status === "context" ? '<p class="attention">Check the wording, units and OCR. These excerpts need human interpretation.</p>' : ""}
+ <div class="whyfield ${g.status}"><b>Why this result</b><p>${esc(g.reasons.join(" "))}</p>${g.missing_sources.length ? `<p>Missing from ${g.missing_sources.map(sourceLetter).join(", ")}</p>` : ""}</div>
  ${g.decision ? `<div class="decision any"><b>${picked ? "Chosen source " + sourceLetter(picked.doc) + " · " + esc(picked.value) : "Review pending"}</b> <p>${esc(g.decision.note)}</p></div>` : ""}
  <div class="quotecap subcap">Source excerpts <small>${g.refs.length}</small></div>
  ${g.refs.map((r, i) => `<button class="quotebtn" data-excerpt="${i}"><span class="initial">${sourceLetter(r.doc)}</span><span class="grow"><span class="quotefrom any">${esc(r.name)} · p. ${r.page}${r.ocr ? " · OCR" : ""} ${picked === r ? " · Selected" : ""}</span><span class="quoted any">${esc(r.quote)}</span><span class="mobilevalue" ${!compact ? 'style="display:block"' : ""}>${esc(r.value)}</span></span>${icon("link")}</button>`).join("")}
@@ -200,7 +230,9 @@ function reviewField() {
       $("modal").close();
       render();
       toast("Review saved on this computer.");
-      document.querySelector("[data-resolution]")?.focus({ preventScroll: true });
+      const focus = document.querySelector("[data-resolution]") ||
+        document.querySelector('.fieldfilters [aria-pressed="true"]');
+      focus?.focus({ preventScroll: true });
     } catch (err) {
       $("modal").close();
       fail(err);
@@ -212,7 +244,8 @@ function reviewField() {
 function chooseExport() {
   modal(
     dialogHead("Export evidence") +
-      `<p class="small mt">Includes source names, quoted text, review notes and file fingerprints. Check these before sharing.</p>
+      `<p class="small mt">Printable and signed reports include source names, quotes, notes and fingerprints. Check these before sharing.</p>
+ <button class="exportopt" data-exportkind="summary">${icon("check")}<span><b>Counts only</b><br><small>Unsigned JSON without names, values, quotes, notes or fingerprints.</small></span>${icon("download")}</button>
  <button class="exportopt" data-exportkind="html">${icon("docs")}<span><b>Printable report</b><br><small>Open the HTML file and print or save as PDF.</small></span>${icon("download")}</button>
  <button class="exportopt" data-exportkind="json">${icon("audit")}<span><b>Signed evidence</b><br><small>Verify the JSON file later in File integrity.</small></span>${icon("download")}</button>`,
   );
@@ -225,11 +258,14 @@ async function downloadEvidence(kind, btn) {
       headers: { "X-Local-Token": "__LOCAL_TOKEN__", "Content-Type": "application/json" },
       body: JSON.stringify(selection()),
     });
-    if (!r.ok) throw Error("Export failed. Check your source selection.");
+    if (!r.ok) {
+      const error = await r.json().catch(() => ({}));
+      throw Error(error.detail || "Export failed. Check your source selection.");
+    }
     const link = document.createElement("a");
     const url = URL.createObjectURL(await r.blob());
     link.href = url;
-    link.download = "ClauseTrace-Evidence." + kind;
+    link.download = kind === "summary" ? "ClauseTrace-Counts.json" : "ClauseTrace-Evidence." + kind;
     document.body.append(link);
     link.click();
     link.remove();
@@ -283,6 +319,12 @@ document.addEventListener("click", async (e) => {
   }
   if (a.retry) openTrace();
   if (a.sources) chooseSources();
+  if (a.fields) {
+    fieldFilter = a.fields;
+    fieldIndex = 0;
+    render();
+    document.querySelector('.fieldfilters [aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
   if (a.field !== undefined) {
     fieldIndex = +a.field;
     render();
