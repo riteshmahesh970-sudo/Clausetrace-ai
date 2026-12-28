@@ -36,10 +36,14 @@ def demo():
                 <div class="copy"><b>{escape(r["name"])}</b><br><br>{highlighted}</div></details></article>"""
                 )
             cards.append(
-                f"""<section id="item-{i}"><div class="line"><h2>{group["label"]}</h2><span class="{group["status"]}">{group["description"]}</span></div>
+                f"""<section data-panel class="panel" id="item-{i}"><div class="line"><h2>{group["label"]}</h2><span class="{group["status"]}">{group["description"]}</span></div>
               <div class="docs">{"".join(quotes)}</div></section>"""
             )
         data = (ROOT / "web" / "example.html").read_text(encoding="utf-8")
+        script = (ROOT / "web" / "portable.js").read_text(encoding="utf-8")
+        if "</script" in script.lower():
+            raise ValueError("Escape closing script tags in the portable client.")
+        data = data.replace("/*__PORTABLE__*/", script)
         return data.replace("<!--FIELDS-->", "".join(choices)).replace(
             "<!--PANELS-->", "".join(cards)
         )

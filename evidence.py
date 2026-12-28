@@ -20,6 +20,9 @@ FIELDS = {
     "attendance": "Minimum attendance",
     "notice": "Notice period",
     "payment": "Payment term",
+    "probation": "Probation period",
+    "retention": "Data retention",
+    "refund": "Refund window",
 }
 STATUSES = {
     "different": "Values differ",
@@ -50,33 +53,20 @@ CURRENCY = {
 MONEY = re.compile(
     r"(?<!\w)(inr|rs\.?|usd|gbp|eur|[₹$£€])\s*(\d[\d,]{0,16}(?:\.\d{1,2})?)(?!\d|\.\d|[a-z])"
 )
-WORDS = {
-    s: i + 1
-    for i, s in enumerate("one two three four five six seven eight nine ten eleven twelve".split())
-}
-WORDS.update(
-    thirteen=13,
-    fourteen=14,
-    fifteen=15,
-    sixteen=16,
-    seventeen=17,
-    eighteen=18,
-    nineteen=19,
-    twenty=20,
-    thirty=30,
-    forty=40,
-    fifty=50,
-    sixty=60,
-    ninety=90,
-)
+ONES = "one two three four five six seven eight nine".split()
+TEENS = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+WORDS = {word: n for n, word in enumerate(ONES + TEENS, 1)}
+WORDS.update({word: n * 10 for n, word in enumerate(TENS, 2)})
+NUMBER = re.compile(r"\b(?:" + "|".join(WORDS) + r"|zero|hundred|thousand|half|quarter|million)\b|\d")
 PERIOD = re.compile(
-    r"(?<![\d.,])(\d{1,4}|\b(?:"
-    + "|".join(WORDS)
-    + ")"
-    + r")[ -]*((?:business |working |calendar )?days?|weeks?|months?|years?)\b"
+    r"(?<![\w.,/])(\d{1,4}|(?:" + "|".join(TENS) + r")[ \-‑‐]+(?:"
+    + "|".join(ONES) + r")|" + "|".join(WORDS) + r")"
+    r"(?:\s*|[‑‐-])((?:(?:business|working|calendar)[ -])?days?|weeks?|months?|years?)\b"
 )
+PERIOD_FIELDS = {"notice", "duration", "payment", "probation", "retention", "refund"}
 CAUTION = re.compile(
-    r"\b(?:no|not|except|unless|either|before|after|maximum|instead|up to|less than|more than|above|below|between|waived|optional|approximately|estimated|tentative|old|previous|only if|subject to)\b|\d\s*[-–/]\s*\d(?!\d*-)"
+    r"\b(?:no|not|except|unless|either|before|after|maximum|instead|up to|less than|more than|above|below|between|waived|optional|approximately|estimated|tentative|old|previous|if|subject to|excluding|may vary|roughly|at most|at least|or more|or less|per hour|hourly)\b|\d\s*[-–/]\s*\d(?!\d*-)"
 )
 
 
@@ -107,8 +97,17 @@ def deadline(s):
             hour = hour % 12 + (12 if c[3] == "pm" else 0)
         result += f" · {hour:02}:{minute:02}"
         zone = re.match(r"\s*(ist|utc|gmt|[epcm][ds]t)\b", s[c.end() :])
+        tail = s[c.end():]
         if zone:
             result += " " + zone[1].upper()
+            tail = tail[zone.end():]
+        # Don't silently drop a timezone abbreviation, offset or seconds.
+        if re.match(r"\s*(?:[+\-−:]|\(?[a-z]{2,5}\b)", tail) and not re.match(
+            r"\s*(?:on|via|using|for|through|by|in the|at the)\b", tail
+        ):
+            return
+    elif re.search(r"\b(?:noon|midnight|at\s+\d|[ap]\.m\.?)\b", s):
+        return
     return result
 
 
@@ -140,16 +139,23 @@ def money(s):
 
 
 def period(s):
-    if re.search(r"\d\s*(?:-|–|to)\s*\d", s):
+    match = PERIOD.search(s)
+    if not match:
         return
-    matches = PERIOD.findall(s)
-    if len(matches) != 1:
+    # Reject dangling quantities, ranges and unsupported compounds rather
+    # than interpreting the tail of "one hundred and five" as 5.
+    before, after = s[:match.start()], s[match.end():]
+    if NUMBER.search(before + " " + after) or re.search(r"(?:[-+−–—/]|point)\s*$", before):
         return
-    number, unit = matches[0]
-    number = int(WORDS.get(number, number))
-    if number <= 0:
+    words, unit = match.groups()
+    if words.isdigit():
+        number = int(words)
+    else:
+        number = sum(WORDS[w] for w in re.split(r"[ \-‑‐]+", words))
+    if not number:
         return
-    return f"{number} {unit.rstrip('s')}" + ("s" if number != 1 else "")
+    unit = unit.replace("-", " ").rstrip("s")
+    return f"{number} {unit}" + ("s" if number != 1 else "")
 
 
 def candidates(sentence):
@@ -183,20 +189,31 @@ def candidates(sentence):
         )
         if label in s
     ]
-    if len(amounts) == 1:
-        yield amounts[0], money(s)
-    if "notice period" in s or "days' notice" in s:
-        yield "notice", period(s)
-    elif re.search(r"\b(?:payment (?:terms?|is due|due|within)|payable within|net payment)\b", s):
-        yield "payment", period(s)
-    elif re.search(
-        r"(?:internship|programme|program|course|training|contract)(?:\s+(?:will|shall|is))?\s*(?:runs? for|lasts?|duration|length|for|is for)|duration of (?:the )?(?:internship|course|program|contract)",
+    for field in amounts:
+        yield field, money(s) if len(amounts) == 1 else None
+    # Multiple period labels cannot safely share one number.
+    matched = []
+    if re.search(r"\bprobation(?:ary)? period\b", s):
+        matched.append("probation")
+    if re.search(r"\b(?:data retention(?: period)?|retain(?:s)? (?:your |personal )?data for)\b", s):
+        matched.append("retention")
+    if re.search(r"\brefund (?:period|window)\b", s):
+        matched.append("refund")
+    if "notice period" in s or re.search(r"\bdays?['’] notice\b", s):
+        matched.append("notice")
+    if re.search(r"\b(?:payment (?:terms?|is due|due|within)|payable within|net payment)\b", s):
+        matched.append("payment")
+    if re.search(
+        r"(?:internship|programme|program|course|training|contract)(?:\s+(?:will|shall|is))?\s*"
+        r"(?:runs? for|lasts?|duration|length|for|is for)|duration of (?:the )?(?:internship|course|program|contract)",
         s,
     ):
-        yield "duration", period(s)
+        matched.append("duration")
+    for field in matched:
+        yield field, period(s) if len(matched) == 1 else None
 
 
-def extract(pages):
+def extract(pages, omitted=None):
     claims = []
     skipped = 0
     counts = Counter()
@@ -210,43 +227,59 @@ def extract(pages):
                 continue
             for field, value in candidates(quote):
                 if not value or counts[field] >= 12:
+                    if omitted is not None:
+                        omitted[field] += 1
                     skipped += 1
                     continue
                 counts[field] += 1
                 context = DATES.sub("", quote.lower())
                 if field == "cgpa":
                     context = re.sub(r"(?<=\d)\s*/\s*10\b", "", context)
+                if field in ("cgpa", "attendance"):
+                    context = context.replace("at least", "")
                 risky = bool(CAUTION.search(context))
                 claims.append(dict(field=field, value=value, quote=quote, page=page, caution=risky))
     return claims, skipped
 
 
-def assessment(field, refs):
-    if len({c["doc"] for c in refs}) < 2:
-        return "single"
-    if any(c["caution"] or c["ocr"] for c in refs):
-        return "context"
-    if any(
-        len({r["value"] for r in refs if r["doc"] == key}) > 1 for key in {r["doc"] for r in refs}
-    ):
-        return "context"
+def assess(field, refs, incomplete=False):
+    """Separate observed differences from cases that require interpretation."""
+    reasons = []
+    by_source = {}
+    for r in refs:
+        by_source.setdefault(r["doc"], set()).add(r["value"])
+    if incomplete:
+        reasons.append("At least one labelled value was unclear or exceeded the excerpt limit.")
+    if any(r["ocr"] for r in refs):
+        reasons.append("A scan supplied a value. Check its digits against the image.")
+    if any(r["caution"] for r in refs):
+        reasons.append("The wording includes a condition, limit or exception.")
+    if any(len(values) > 1 for values in by_source.values()):
+        reasons.append("One document gives multiple values for this field.")
     values = {r["value"] for r in refs}
-    if (
-        field in {"stipend", "fee", "deposit"}
-        and len({(v.split()[0], v.partition(" / ")[2]) for v in values}) > 1
-    ):
-        return "context"
-    if (
-        field == "deadline"
-        and len({("·" in v, v.split()[-1] if v.split()[-1].isalpha() else "") for v in values}) > 1
-    ):
-        return "context"
-    if (
-        field in {"notice", "duration", "payment"}
-        and len({v.split(" ", 1)[1].rstrip("s") for v in values}) > 1
-    ):
-        return "context"
-    return "aligned" if len(values) == 1 else "different"
+    if field in {"stipend", "fee", "deposit"}:
+        if len({v.split()[0] for v in values}) > 1:
+            reasons.append("Currencies differ or use different symbols.")
+        if len({v.partition(" / ")[2] for v in values}) > 1:
+            reasons.append("Payment frequencies differ or are missing.")
+    if field == "deadline":
+        if len({"·" in v for v in values}) > 1:
+            reasons.append("Some deadlines omit the time of day.")
+        elif len({v.split()[-1] if v.split()[-1].isalpha() else "" for v in values}) > 1:
+            reasons.append("Time zones differ or are missing.")
+    if field in PERIOD_FIELDS and len({v.partition(" ")[2].rstrip("s") for v in values}) > 1:
+        reasons.append("Time units or day types differ. No conversion was assumed.")
+    if len(by_source) < 2:
+        return "single", ["Only one source supplies a usable value.", *reasons]
+    if reasons:
+        return "context", reasons
+    if len(values) == 1:
+        return "aligned", ["The extracted values agree across the cited sources."]
+    return "different", ["The cited sources give different values on the same basis."]
+
+
+def assessment(field, refs):
+    return assess(field, refs)[0]
 
 
 class EvidenceBook:
@@ -272,11 +305,12 @@ class EvidenceBook:
         for key in ids:
             name, pages = library[key]
             if key not in self.cache:
-                self.cache[key] = extract(pages)
+                omitted = Counter()
+                self.cache[key] = (*extract(pages, omitted), dict(omitted))
                 if len(self.cache) > 32:
                     self.cache.popitem(last=False)
             self.cache.move_to_end(key)
-            rows, skipped = self.cache[key]
+            rows, skipped, omitted = self.cache[key]
             meta = self.store.ledger.metadata(key)
             if sample:
                 path = self.samples / name
@@ -289,6 +323,12 @@ class EvidenceBook:
                     pages=len(pages),
                     matches=len(rows),
                     skipped=skipped,
+                    skipped_fields=omitted,
+                    manual_sections=name.lower().endswith(".docx"),
+                    text_consistent=(
+                        digest(canonical(pages)) == meta["text_sha256"]
+                        if meta["text_sha256"] else None
+                    ),
                     blank_pages=[n for n, p in enumerate(pages, 1) if not p.strip()],
                     **meta,
                 )
@@ -307,7 +347,12 @@ class EvidenceBook:
         for field, refs in claims.items():
             if not refs:
                 continue
-            status = assessment(field, refs)
+            seen = {r["doc"] for r in refs}
+            missing = [key for key in ids if key not in seen]
+            incomplete = any(field in src["skipped_fields"] for src in sources)
+            status, reasons = assess(field, refs, incomplete)
+            if missing:
+                reasons.append(f"No usable value in {len(missing)} selected source(s).")
             signature = field + "-" + digest(canonical(sorted(refs, key=lambda r: r["ref"])))
             row = self.db.execute(
                 "SELECT ref,note,modified FROM choices WHERE scope=? AND field=?",
@@ -318,6 +363,8 @@ class EvidenceBook:
                     field=field,
                     label=FIELDS[field],
                     status=status,
+                    reasons=reasons,
+                    missing_sources=missing,
                     description=STATUSES[status],
                     signature=signature,
                     refs=refs,
@@ -328,6 +375,7 @@ class EvidenceBook:
             sample=sample,
             sources=sources,
             groups=groups,
+            engine_version="4.0",
             counts=dict(Counter(g["status"] for g in groups)),
         )
 

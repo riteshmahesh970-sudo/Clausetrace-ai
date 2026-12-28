@@ -14,24 +14,13 @@ def now():
 class Ledger:
     def __init__(self, db):
         self.db = db
-        db.executescript("""
-          CREATE TABLE IF NOT EXISTS originals(
-             doc TEXT PRIMARY KEY, sha TEXT, text_sha TEXT, ocr TEXT, imported TEXT);
-          CREATE TABLE IF NOT EXISTS activity(
-             n INTEGER PRIMARY KEY, stamp TEXT, action TEXT, subjects TEXT, previous TEXT, hash TEXT);
-          CREATE TABLE IF NOT EXISTS local_key(id INTEGER PRIMARY KEY, key BLOB);
-          CREATE TABLE IF NOT EXISTS choices(
-             scope TEXT, field TEXT, ref TEXT, note TEXT, modified TEXT, PRIMARY KEY(scope,field));
-        """)
-        with db:
-            if not db.execute("SELECT 1 FROM local_key WHERE id=1").fetchone():
-                db.execute(
-                    "INSERT OR IGNORE INTO local_key VALUES (1,?)",
-                    (Ed25519PrivateKey.generate().private_bytes_raw(),),
-                )
-            self.key = Ed25519PrivateKey.from_private_bytes(
-                db.execute("SELECT key FROM local_key WHERE id=1").fetchone()[0]
-            )
+        # storage.initialize owns the migration transaction.
+        row = db.execute("SELECT key FROM local_key WHERE id=1").fetchone()
+        if row is None:
+            self.key = Ed25519PrivateKey.generate()
+            db.execute("INSERT INTO local_key(id,key) VALUES (1,?)", (self.key.private_bytes_raw(),))
+        else:
+            self.key = Ed25519PrivateKey.from_private_bytes(row[0])
         self.fingerprint = digest(self.key.public_key().public_bytes_raw())
 
     def log(self, action, keys, detail=None):
@@ -42,9 +31,9 @@ class Ledger:
         row = self.db.execute("SELECT n,hash FROM activity ORDER BY n DESC LIMIT 1").fetchone()
         i, prev = (row[0] + 1, row[1]) if row else (1, "")
         event = [i, now(), action, json.dumps(ids, separators=(",", ":")), prev]
-        self.db.execute(
-            "INSERT INTO activity VALUES(?,?,?,?,?,?)", (*event, digest(canonical(event)))
-        )
+        head = digest(canonical(event))
+        self.db.execute("INSERT INTO activity VALUES(?,?,?,?,?,?)", (*event, head))
+        return i, head
 
     def add(self, key, data, pages, ocr):
         record = (key, digest(data), digest(canonical(pages)), json.dumps(ocr), now())
@@ -123,15 +112,29 @@ class Ledger:
         return dict(events=events, files=records, chain=self.check(), fingerprint=self.fingerprint)
 
     def snapshot(self, result):
+        """Do not sign an export with known integrity failures."""
         with self.db:
-            self.log("Evidence exported", [s["id"] for s in result["sources"]], result)
-        return sign(
-            self.key,
-            dict(
-                format=FORMAT,
-                created=now(),
-                fingerprint=self.fingerprint,
-                activity=self.check(),
-                **result
-            ),
-        )
+            self.db.execute("BEGIN IMMEDIATE")
+            if not self.check()["valid"]:
+                raise ValueError("Activity log mismatch. Inspect File integrity before exporting.")
+            if not result["sample"]:
+                for src in result["sources"]:
+                    row = self.db.execute(
+                        "SELECT pages FROM docs WHERE id=?", (src["id"],)
+                    ).fetchone()
+                    expected = self.metadata(src["id"])["text_sha256"]
+                    if (not row or not expected or src.get("text_consistent") is not True
+                            or src.get("text_sha256") != expected
+                            or digest(canonical(json.loads(row[0]))) != expected):
+                        raise ValueError("Cannot confirm indexed text. Check the original files.")
+            count, head = self.log("Evidence exported", [s["id"] for s in result["sources"]], result)
+            return sign(
+                self.key,
+                dict(
+                    format=FORMAT,
+                    created=now(),
+                    fingerprint=self.fingerprint,
+                    activity=dict(count=count, head=head, valid=True),
+                    **result
+                ),
+            )

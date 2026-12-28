@@ -726,3 +726,50 @@ code {
 .flaganswer small {
   color: #754418;
 }
+
+.fieldfilters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.fieldfilters button {
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 13px;
+  min-height: 42px;
+}
+.fieldfilters button[aria-pressed="true"] {
+  background: #173f45;
+  color: #fff;
+}
+.fieldfilters span {
+  margin-left: 5px;
+  font-weight: 700;
+}
+.whyfield {
+  margin: 10px 20px 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 10px 14px;
+  color: #214a50;
+  border-left: 3px solid #559a94;
+  background: #eff7f6;
+}
+.whyfield.context, .whyfield.different {
+  color: #744012;
+  border-color: #ce8e3c;
+  background: #fff6ea;
+}
+.whyfield p {margin: 2px 0}
+button:focus-visible, summary:focus-visible, select:focus-visible {
+  outline: 3px solid #27877e;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .fieldfilters {display: grid; grid-template-columns: 1fr 1.25fr 1fr}
+  .fieldfilters button {padding: 8px 2px; font-size: 12px}
+  .whyfield {margin: 12px}
+}

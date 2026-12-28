@@ -51,6 +51,8 @@ def render_report(data):
     for d in src:
         letter = letters[d["id"]]
         flags = []
+        if d.get("manual_sections"):
+            flags.append("Word sections count manual page breaks, not printed pages.")
         if d["ocr_pages"]:
             flags.append(
                 "OCR used on " + str(len(d["ocr_pages"])) + " page(s). Check the original."
@@ -90,8 +92,10 @@ def render_report(data):
                 else "Review pending"
             )
             note = f'<div class="note"><b>{caption}</b> &nbsp; {escape(decision["note"])}</div>'
+        reasons = escape(" ".join(group.get("reasons", [])))
         rows.append(
-            f'<article>{title}<p>{" &nbsp; &nbsp; | &nbsp; &nbsp; ".join(items)}</p>{note}</article>'
+            f'<article>{title}<p>{" &nbsp; &nbsp; | &nbsp; &nbsp; ".join(items)}</p>'
+            f'<small>{reasons}</small>{note}</article>'
         )
         details.append(
             f'<article><h3>{escape(group["label"])}</h3><div class="lines">{"".join(quotes)}</div></article>'

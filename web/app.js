@@ -190,7 +190,7 @@ function fileList() {
     .join("");
 }
 function empty(n) {
-  return `<div class="empty">${icon("docs")}<h3>${n === 2 ? "Choose two documents to compare" : "Add your first document"}</h3><p class="small">PDF, JPEG, PNG, UTF-8 text or Markdown · Up to 12 MB per file</p><button class="primary" data-add="1">Choose files</button><button class="flat" data-demo="1">Use sample library</button></div>`;
+  return `<div class="empty">${icon("docs")}<h3>${n === 2 ? "Choose two documents to compare" : "Add your first document"}</h3><p class="small">PDF, DOCX, JPEG, PNG, UTF-8 text or Markdown · Up to 12 MiB per file</p><button class="primary" data-add="1">Choose files</button><button class="flat" data-demo="1">Use sample library</button></div>`;
 }
 function composer(compare) {
   const picks = selected.length
@@ -318,7 +318,7 @@ function render() {
   else if (view === "docs")
     v =
       intro("Documents", "Open a page, read an extractive summary or search a single file.") +
-      `<p class="small">${demo ? "These fictional documents are separate from your own files." : "PDF, PNG, JPEG, TXT or Markdown · 12 MB per file · Up to 250 PDF pages, including 10 scanned pages"}</p>
+      `<p class="small">${demo ? "These fictional documents are separate from your own files." : "PDF, DOCX, PNG, JPEG, TXT or Markdown · 12 MiB per file · Up to 250 PDF pages, including 10 scanned pages. Word references count explicit page breaks only."}</p>
  <div class="top">${docs().length ? fileList() : empty(1)}</div>`;
   else {
     v = cmp
@@ -352,6 +352,9 @@ function render() {
         v += `<div class="spread" style="margin:39px 0 6px"><h2>Library overview</h2><button class="flat" data-go="docs">View all ${icon("arrow")}</button></div>
    <div class="small">${docs().length} document${docs().length === 1 ? "" : "s"} · ${docs().reduce((n, d) => n + d.pages, 0)} page${docs().reduce((n, d) => n + d.pages, 0) === 1 ? "" : "s"}${demo ? " · Fictional samples" : ""}</div>${fileList()}</div>`;
     }
+  }
+  if (!demo && docs().some((d) => d.name.toLowerCase().endsWith(".docx")) && view !== "lab") {
+    v += '<p class="small mt">DOCX page numbers refer to sections separated by manual page breaks. Check the original for layout, headers and footnotes.</p>';
   }
   $("content").innerHTML = v;
   if (view === "evidence") drawWires();

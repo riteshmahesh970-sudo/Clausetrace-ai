@@ -15,6 +15,9 @@ _model = None
 def recognize(image):
     global _model
     if _model is None:
+        import onnxruntime
+
+        onnxruntime.disable_telemetry_events()
         from rapidocr_onnxruntime import RapidOCR
 
         _model = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)

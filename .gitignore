@@ -17,5 +17,6 @@ ClauseTrace-Review*.html
 ClauseTrace-Evidence*.html
 ClauseTrace-Evidence*.json
 ClauseTrace-Evidence*.pdf
+ClauseTrace-Counts*.json
 exports/
 .pytest_cache/

@@ -414,5 +414,137 @@
         "status": "correct_decline"
       }
     ]
+  },
+  "policies": {
+    "correct": 21,
+    "total": 21,
+    "rows": [
+      {
+        "field": "notice",
+        "expected": "different",
+        "actual": "different",
+        "correct": true
+      },
+      {
+        "field": "notice",
+        "expected": "aligned",
+        "actual": "aligned",
+        "correct": true
+      },
+      {
+        "field": "notice",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "notice",
+        "expected": "single",
+        "actual": "single",
+        "correct": true
+      },
+      {
+        "field": "payment",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "payment",
+        "expected": "absent",
+        "actual": "absent",
+        "correct": true
+      },
+      {
+        "field": "duration",
+        "expected": "aligned",
+        "actual": "aligned",
+        "correct": true
+      },
+      {
+        "field": "fee",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "fee",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "deposit",
+        "expected": "aligned",
+        "actual": "aligned",
+        "correct": true
+      },
+      {
+        "field": "stipend",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "stipend",
+        "expected": "single",
+        "actual": "single",
+        "correct": true
+      },
+      {
+        "field": "cgpa",
+        "expected": "different",
+        "actual": "different",
+        "correct": true
+      },
+      {
+        "field": "cgpa",
+        "expected": "aligned",
+        "actual": "aligned",
+        "correct": true
+      },
+      {
+        "field": "attendance",
+        "expected": "single",
+        "actual": "single",
+        "correct": true
+      },
+      {
+        "field": "deadline",
+        "expected": "aligned",
+        "actual": "aligned",
+        "correct": true
+      },
+      {
+        "field": "deadline",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "deadline",
+        "expected": "absent",
+        "actual": "absent",
+        "correct": true
+      },
+      {
+        "field": "probation",
+        "expected": "different",
+        "actual": "different",
+        "correct": true
+      },
+      {
+        "field": "retention",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "refund",
+        "expected": "aligned",
+        "actual": "aligned",
+        "correct": true
+      }
+    ]
   }
 }
