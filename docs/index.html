@@ -1,83 +1,134 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
-    />
-    <title>ClauseTrace AI · Internship notice demo</title>
-    <style>
-      *{box-sizing:border-box}
-      body{font:16px/1.55 "Segoe UI",Arial,sans-serif;color:#142f37;background:#f6f9fa;margin:0}
-      header{background:#112b32;color:white}
-      header>div,main{width:min(1080px,91%);margin:auto}
-      header>div,.line,.doc{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-      header>div{padding:18px 0;font-size:22px;font-weight:700;letter-spacing:-.9px}
-      header small,.label,footer{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:bold}
-      header span{color:#92f1d5}
-      header small{color:#c2d9db;font-size:11px;letter-spacing:1px}
-      main{padding:46px 0 24px}
-      h1,h2,p{margin:0}
-      h1{font-size:clamp(30px,4.4vw,55px);letter-spacing:-.045em;line-height:1.1;max-width:860px;margin:10px 0 14px}
-      h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.8px}
-      p,small,footer{color:#526875}
-      .label{color:#116758}
-      .lead{max-width:700px;font-size:17px}
-      nav{display:flex;justify-content:space-between;gap:6px;padding:5px;background:#e4edee;border-radius:12px;margin:32px 0 20px}
-      nav a{text-align:center;flex:1;padding:11px 5px;font-size:15px;font-weight:600;color:#294855;border-radius:9px;text-decoration:none}
-      nav a[aria-current=true]{background:#096c60;color:white;box-shadow:0 1px 4px #14253620}
-      nav a:hover{box-shadow:inset 0 0 0 1px #318777}
-      section{background:white;border:1px solid #dbe4e6;padding:clamp(14px,3vw,28px);border-radius:16px;margin-bottom:20px}
-      .line{margin-bottom:20px}
-      .line span{border-radius:40px;font-size:13px;font-weight:600;background:#e1f6ef;color:#10685a;padding:5px 11px}
-      .line .different{background:#ffefdf;color:#8a4109}
-      .docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-      article{border:1px solid #dce6e7;border-radius:12px;padding:17px;background:#fbfdfd}
-      .doc{justify-content:flex-start;font-size:14px;line-height:1.25;font-weight:600}
-      .doc b{background:#e6edef;border-radius:6px;display:inline-grid;place-items:center;width:25px;height:25px;color:#3b5360}
-      .doc small{margin-left:auto}
-      strong{font-size:clamp(18px,2vw,23px);letter-spacing:-.5px;display:block;margin:20px 0 6px}
-      article p{font-size:15px;min-height:80px}
-      summary{cursor:pointer;font-weight:650;font-size:14px;color:#0c6b60;padding:10px 0 2px;border-top:1px solid #dbe5e7}
-      .copy{font-size:13.5px;white-space:pre-wrap;padding:12px 0 0;overflow-wrap:anywhere}
-      mark{background:#ffedb1}
-      aside{padding:16px 20px;border-left:3px solid #218c80;background:#e8f5f2;font-size:15px;line-height:1.55}
-      footer{margin-top:30px;color:#526c76;font-size:11px}
-      @media(max-width:850px){
-      .docs{grid-template-columns:1fr}
-      article p{min-height:0;margin-bottom:14px}
-      strong{margin-top:11px}
-      main{padding-top:28px}
-      }
-      @media(max-width:580px){
-      nav{display:grid;grid-template-columns:1fr 1fr;margin-top:21px}
-      nav a{font-size:14px;padding:8px 2px}
-      .lead{font-size:15px}
-      header>div{font-size:19px}
-      header small{font-size:10px}
-      .line{margin-bottom:12px}
-      }
-      @media print{nav{display:none}section[hidden]{display:block}article,section{break-inside:avoid}summary{display:none}}
-    </style>
-  </head>
-  <body>
-    <header>
-      <div>
-        <div>ClauseTrace <span>AI</span></div>
-        <small>Offline sample · v3</small>
-      </div>
-    </header>
-    <main>
-      <div class="label">Placement office &nbsp; / &nbsp; Fictional case</div>
-      <h1>Which internship rules apply?</h1>
-      <p class="lead">
-        Three documents describe one internship. Pick a field to compare the values, then open a source
-        page to see the exact wording.
-      </p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>ClauseTrace AI · Offline review</title>
+  <style>
+    * {box-sizing:border-box}
+    :root {--ink:#102f36;--teal:#086b5f;--soft:#eef5f4;--line:#dae6e5;--slate:#4c6571}
+    body {margin:0;background:#f5f8f8;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+    [hidden] {display:none!important}
+    button,textarea,input {font:inherit}
+    button,summary,input[type=checkbox] {cursor:pointer}
+    button,a {touch-action:manipulation}
+    :focus-visible {outline:3px solid #208b81;outline-offset:4px}
+    header {background:#102f36;color:white}
+    main,header>div {width:min(1040px,91%);margin:auto}
+    header>div,.brand,.line,.doc,.actions,.modes,.counter {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    header>div,.line,.counter {justify-content:space-between}
+    header>div {padding:17px 0}
+    .brand {font-size:21px;letter-spacing:-.8px;font-weight:750}
+    header em {font-style:normal;color:#8df2d7}
+    .version,.label,footer {font-size:11px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase}
+    .version {color:#b1e7d9}
+    main {padding:26px 0 38px}
+    .modes,nav {display:flex;gap:5px;padding:5px;background:#e4eded;border-radius:12px}
+    .modes {width:fit-content;margin-bottom:32px}
+    button,nav a {border:0;border-radius:9px;min-height:43px;padding:10px 16px;background:white;color:var(--teal);font-size:14px;font-weight:650}
+    button:hover,nav a:hover {box-shadow:inset 0 0 0 1px #318777}
+    .modes button,nav a {flex:auto;background:transparent;color:#35505a;text-decoration:none;text-align:center}
+    .modes [aria-pressed=true] {background:white;color:var(--ink);box-shadow:0 2px 4px #102f3614}
+    button.primary,nav a[aria-current=true] {background:var(--teal);color:white}
+    .label {color:var(--teal)}
+    h1,h2,h3,p {margin:0}
+    h1 {font-size:clamp(30px,4.25vw,52px);line-height:1.09;letter-spacing:-.048em;margin:10px 0 14px}
+    h2 {font-size:clamp(20px,2.5vw,26px);letter-spacing:-.8px}
+    h3 {font-size:17px;letter-spacing:-.35px}
+    p,small,footer {color:var(--slate)}
+    .lead {max-width:740px}
+    .lead b {color:var(--ink)}
+    nav {margin:26px 0 16px}
+    .panel,.result,.editor {background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.7vw,25px);margin-bottom:16px}
+    .line {margin-bottom:17px}
+    .line span {font-size:13px;background:#dff6ec;color:#0a6852;border-radius:28px;padding:5px 11px;font-weight:650}
+    .line .different {background:#ffefdf;color:#8a4109}
+    .docs,.pair {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+    article,.quote {border:1px solid var(--line);background:#f8fbfb;padding:17px;border-radius:12px;overflow-wrap:anywhere}
+    .doc {font-size:14px;font-weight:650;line-height:1.3}
+    .doc b {border-radius:6px;background:#e1edec;min-width:26px;text-align:center;line-height:26px}
+    .doc small {margin-left:auto}
+    strong {display:block;font-size:clamp(19px,2vw,23px);letter-spacing:-.6px;margin:15px 0 3px}
+    .docs article p {font-size:15px;min-height:80px;margin-bottom:12px}
+    summary {font-weight:650;font-size:14px;color:var(--teal);border-top:1px solid var(--line);padding-top:12px}
+    .copy {font-size:14px;white-space:pre-wrap;padding:12px 0 0}
+    mark {background:#ffecad}
+    aside {border-left:3px solid #218c80;padding:15px 20px;background:#e5f4f0;font-size:15px}
+    .pair {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+    .editors {margin:22px 0 0}
+    .editor {min-width:0}
+    .editor label {font-size:16px;font-weight:700}
+    .editor button,.minor {background:var(--soft);padding:8px 12px}
+    textarea {width:100%;min-height:155px;border:1px solid #b5cccb;border-radius:9px;padding:12px;margin:8px 0 0;resize:vertical;line-height:1.4;color:var(--ink)}
+    .actions {margin-bottom:14px}
+    #message {color:#932e09;font-weight:600}
+    #findings {scroll-margin:18px;margin-top:25px}
+    #findings>.counter {margin-bottom:12px}
+    #findings label {display:flex;gap:8px;align-items:center;font-size:14px}
+    #changes {width:18px;height:18px;accent-color:var(--teal)}
+    .quote b,.quote small {display:block;font-size:13px;color:var(--teal)}
+    .quote small {color:var(--slate);margin-top:12px}
+    .quote p {color:var(--ink)}
+    .footnote {font-size:14px;margin-top:12px}
+    footer {border-top:1px solid var(--line);padding-top:16px;margin-top:30px;font-size:10px}
+    @media(max-width:810px){
+      .docs,.pair {grid-template-columns:1fr}
+      .docs article p {min-height:0}
+      strong {margin-top:9px}
+      .editor {margin:0}
+      .editors {margin-bottom:16px}
+      textarea {min-height:112px}
+    }
+    @media(max-width:580px){
+      main {padding-top:18px}
+      header>div {padding:14px 0}
+      .brand {font-size:18px}
+      .version {font-size:10px;letter-spacing:.9px}
+      .modes {width:100%;margin-bottom:23px;flex-wrap:nowrap}
+      .modes button,.actions button {padding:10px 8px}
+      .lead {font-size:15px}
+      nav {display:grid;grid-template-columns:1fr 1fr;margin-top:20px}
+      nav a {padding:10px 3px}
+      .actions {gap:6px}
+      .actions button {flex:auto}
+      .actions .primary {flex-basis:100%}
+      .line {gap:6px}
+      article {padding:14px}
+    }
+    @media print {
+      nav,.modes,button,.editors,#own>.lead,#own>.label,#findings label,summary,.actions {display:none}
+      #sample .panel[hidden] {display:block!important}
+      article,.panel {break-inside:avoid}
+      main {width:100%;padding:8px}
+    }
+  </style>
+</head>
+<body>
+  <header><div>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="31" height="31" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#80e7ce"/>
+        <path d="M9 10h12l6 6v10H9zM14 15h4m-4 5h8" stroke="#102f35" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <circle cx="26" cy="25" r="5" fill="white" stroke="#102f35" stroke-width="1.8"/>
+      </svg>
+      <span>ClauseTrace <em>AI</em></span>
+    </div>
+    <span class="version">Offline · v4</span>
+  </div></header>
+  <main>
+    <noscript>Open this file in a browser with JavaScript enabled to compare text. You can read all four sample fields below.</noscript>
+    <div class="modes" role="group" aria-label="Choose a review mode">
+      <button id="case" aria-pressed="true">Sample case</button>
+      <button id="try" aria-pressed="false">Compare my text</button>
+    </div>
+    <div id="sample">
+      <div class="label">Placement office · Fictional case</div>
+      <h1>Would a 7.2 CGPA qualify?</h1>
+      <p class="lead">The revised notice says <b>yes</b>. The original notice and FAQ say <b>no</b>.
+        Compare the three sources and open any page to see the exact wording.</p>
       <nav aria-label="Compare a field"><a href="#item-0" data-tab="0" aria-current="true">Deadline</a><a href="#item-1" data-tab="1" aria-current="false">Minimum CGPA</a><a href="#item-2" data-tab="2" aria-current="false">Stipend</a><a href="#item-3" data-tab="3" aria-current="false">Duration</a></nav>
-      <section id="item-0"><div class="line"><h2>Application deadline</h2><span class="different">Values differ</span></div>
+      <section data-panel class="panel" id="item-0"><div class="line"><h2>Application deadline</h2><span class="different">Values differ</span></div>
               <div class="docs"><article>
                 <div class="doc"><b>A</b> Original notice <small>p. 1</small></div>
                 <strong>12 Feb 2027 · 17:00</strong>
@@ -193,7 +244,7 @@ Your mentor will review the final project report.
 
 Fictional example for ClauseTrace AI. No applications are being accepted.
 
-01 / 01</div></details></article></div></section><section id="item-1"><div class="line"><h2>Minimum CGPA</h2><span class="different">Values differ</span></div>
+01 / 01</div></details></article></div></section><section data-panel class="panel" id="item-1"><div class="line"><h2>Minimum CGPA</h2><span class="different">Values differ</span></div>
               <div class="docs"><article>
                 <div class="doc"><b>A</b> Original notice <small>p. 1</small></div>
                 <strong>7.5</strong>
@@ -309,7 +360,7 @@ Your mentor will review the final project report.
 
 Fictional example for ClauseTrace AI. No applications are being accepted.
 
-01 / 01</div></details></article></div></section><section id="item-2"><div class="line"><h2>Stipend</h2><span class="different">Values differ</span></div>
+01 / 01</div></details></article></div></section><section data-panel class="panel" id="item-2"><div class="line"><h2>Stipend</h2><span class="different">Values differ</span></div>
               <div class="docs"><article>
                 <div class="doc"><b>A</b> Original notice <small>p. 2</small></div>
                 <strong>INR 12,000 / month</strong>
@@ -425,7 +476,7 @@ Your mentor will review the final project report.
 
 Fictional example for ClauseTrace AI. No applications are being accepted.
 
-01 / 01</div></details></article></div></section><section id="item-3"><div class="line"><h2>Programme duration</h2><span class="aligned">Values match</span></div>
+01 / 01</div></details></article></div></section><section data-panel class="panel" id="item-3"><div class="line"><h2>Programme duration</h2><span class="aligned">Values match</span></div>
               <div class="docs"><article>
                 <div class="doc"><b>A</b> Original notice <small>p. 2</small></div>
                 <strong>8 weeks</strong>
@@ -542,23 +593,221 @@ Your mentor will review the final project report.
 Fictional example for ClauseTrace AI. No applications are being accepted.
 
 01 / 01</div></details></article></div></section>
-      <aside>
-        <b>Try the CGPA example.</b> The original notice and FAQ both say 7.5. The revision says 7.0.
-        Check with the placement office before advising a student.
-      </aside>
-      <footer>Read-only example from three sample PDFs</footer>
-      <p>
-        Run ClauseTrace AI on your computer to compare your own documents, scan images and save signed
-        reports.
-      </p>
-    </main>
-    <script>
-      const tabs=[...document.querySelectorAll("[data-tab]")], panels=[...document.querySelectorAll("section")];
-      function selectField(index){
-       tabs.forEach((tab,n)=>{tab.setAttribute("aria-current",String(index===n));panels[n].hidden=index!==n});
+      <aside><b>What would you check next?</b> Two documents agree on 7.5, but one could be out of date.
+        Confirm which notice applies to your cohort with the placement office.</aside>
+      <p class="footnote">The full app extracted these excerpts from three bundled sample PDFs. Use <b>Compare my text</b> to try two notices on this device.</p>
+    </div>
+    <div id="own" hidden>
+      <div class="label">Local text comparison</div>
+      <h1>What changed?</h1>
+      <p class="lead">Paste one detail per line or open two UTF-8 text files. For clear matches, use the same label on both sides, such as <b>Notice period</b>. Your text stays in this tab.</p>
+      <div class="pair editors">
+        <div class="editor">
+          <div class="counter"><label for="a">Document A</label><button id="pick-a">Open TXT / MD</button></div>
+          <input type="file" id="file-a" hidden accept=".txt,.md">
+          <textarea id="a" rows="4" autocomplete="off" spellcheck="false" placeholder="Minimum CGPA: 7.5&#10;Notice period: 21 days"></textarea>
+          <small id="length-a">0 characters</small>
+        </div>
+        <div class="editor">
+          <div class="counter"><label for="b">Document B</label><button id="pick-b">Open TXT / MD</button></div>
+          <input type="file" id="file-b" hidden accept=".txt,.md">
+          <textarea id="b" rows="4" autocomplete="off" spellcheck="false" placeholder="Minimum CGPA: 7.0&#10;Notice period: 1 day"></textarea>
+          <small id="length-b">0 characters</small>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="compare">Compare text</button>
+        <button id="example">Try example</button>
+        <button id="erase">Clear both</button>
+      </div>
+      <p id="message" role="alert"></p>
+      <p class="footnote">Up to 500 lines and 64,000 characters per side. This tool groups labels and compares wording, ignoring extra spaces and line order. It can pair unrelated lines. Check the originals before acting.</p>
+      <div id="findings" hidden>
+        <div class="counter"><h2 id="count" tabindex="-1"></h2><label><input type="checkbox" checked id="changes">Differences only</label></div>
+        <div id="results"></div>
+        <button id="print">Print visible results</button>
+        <p class="footnote">Printing includes the text shown above. Clear both inputs when you finish.</p>
+      </div>
+    </div>
+    <footer>ClauseTrace AI · Portable edition · PDF, Word, OCR and signing require the Python app</footer>
+  </main>
+  <script>// Runs inside the offline page, with no package, storage or network dependencies.
+"use strict";
+const Portable = (() => {
+  const labels = [
+    ["Minimum CGPA", /\bcgpa\b/i],
+    ["Application deadline", /\b(?:application deadline|apply by|applications? close)\b/i],
+    ["Stipend", /\bstipend\b/i],
+    ["Application fee", /\bapplication fee\b/i],
+    ["Attendance", /\battendance\b/i],
+    ["Notice period", /\bnotice period\b/i],
+    ["Payment terms", /\bpayment (?:terms?|due|is due)\b/i],
+    ["Duration", /\b(?:duration|internship lasts)\b/i],
+    ["Probation", /\bprobation(?:ary)? period\b/i],
+    ["Refund window", /\brefund (?:window|period)\b/i],
+    ["Data retention", /\bdata retention\b/i],
+    ["Security deposit", /\bsecurity deposit\b/i],
+  ];
+  function labelFor(text) {
+    const explicit = text.match(/^([^:\d]{1,55}?)\s*:\s*\S/u);
+    if (explicit) return explicit[1].trim();
+    const matched = labels.filter(([, rule]) => rule.test(text));
+    return matched.length === 1 ? matched[0][0] : "";
+  }
+  function compare(a, b) {
+    const items = new Map();
+    for (const [side, input] of [["a", a], ["b", b]]) {
+      if (!input.trim()) throw Error("Add text for both documents.");
+      if (input.length > 64000 || input.includes("\0"))
+        throw Error("Use readable text up to 64,000 characters per document.");
+      const lines = input.split(/\r\n?|\n/);
+      if (lines.length > 500) throw Error("Use up to 500 lines per document.");
+      lines.forEach((original, i) => {
+        const text = original.trim().replace(/\s+/gu, " ");
+        if (!text) return;
+        const label = labelFor(text);
+        const key = label ? "field/" + label.toLowerCase() : "text/" + text;
+        if (!items.has(key)) items.set(key, { label: label || "Unlabelled text", a: [], b: [] });
+        items.get(key)[side].push({ line: i + 1, text });
+      });
+    }
+    const values = (rows) => JSON.stringify(rows.map((row) => row.text).sort());
+    return [...items.values()].map((item) => ({
+      ...item,
+      status: !item.a.length ? "Only in B" : !item.b.length ? "Only in A" :
+        values(item.a) === values(item.b) ? "Same wording" : "Wording differs",
+    })).sort((a, b) => Number(a.status === "Same wording") - Number(b.status === "Same wording"));
+  }
+  return { compare };
+})();
+
+if (typeof module !== "undefined") module.exports = Portable;
+if (typeof document !== "undefined") {
+  const el = (id) => document.getElementById(id);
+  const tabs = [...document.querySelectorAll("[data-tab]")];
+  const panels = [...document.querySelectorAll("[data-panel]")];
+  function selectField(index) {
+    tabs.forEach((tab, n) => {
+      tab.setAttribute("aria-current", String(index === n));
+      panels[n].hidden = index !== n;
+    });
+  }
+  tabs.forEach((tab, i) => tab.addEventListener("click", (event) => {
+    event.preventDefault();
+    selectField(i);
+  }));
+  const initial = tabs.findIndex((tab) => tab.hash === location.hash);
+  selectField(initial >= 0 ? initial : 1);
+  function setView(personal) {
+    el("own").hidden = !personal;
+    el("sample").hidden = personal;
+    el("try").setAttribute("aria-pressed", String(personal));
+    el("case").setAttribute("aria-pressed", String(!personal));
+  }
+  el("try").onclick = () => setView(true);
+  el("case").onclick = () => setView(false);
+  setView(location.hash === "#compare");
+
+  let report = [];
+  function clearResults() {
+    report = [];
+    el("message").textContent = "";
+    el("results").replaceChildren();
+    el("findings").hidden = true;
+  }
+  for (const id of ["a", "b"]) {
+    const input = el(id);
+    const fileInput = el("file-" + id);
+    const refresh = () => {
+      clearResults();
+      el("length-" + id).textContent = input.value.length.toLocaleString() + " characters";
+    };
+    let edit = 0;
+    input.oninput = () => { edit++; refresh(); };
+    el("pick-" + id).onclick = () => fileInput.click();
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
+      fileInput.value = "";
+      if (!file) return;
+      const n = ++edit;
+      try {
+        if (file.size > 256000 || !/\.(txt|md)$/i.test(file.name)) throw Error();
+        const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+        if (text.length > 64000 || text.includes("\0")) throw Error();
+        if (edit !== n) return;
+        input.value = text;
+        refresh();
+      } catch {
+        if (edit === n) el("message").textContent =
+          "Choose a UTF-8 TXT or Markdown file up to 64,000 characters.";
       }
-      tabs.forEach((tab,i)=>tab.addEventListener("click",event=>{event.preventDefault();selectField(i)}));
-      selectField(0);
-    </script>
-  </body>
+    };
+  }
+  function put(parent, tag, text, cls = "") {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text !== null) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function render() {
+    const list = el("results");
+    list.replaceChildren();
+    const changed = report.filter((item) => item.status !== "Same wording");
+    el("count").textContent = changed.length + " of " + report.length +
+      (report.length === 1 ? " group differs" : " groups differ");
+    const visible = el("changes").checked ? changed : report;
+    if (!visible.length) put(list, "p", "All groups use the same wording. This does not verify the facts.");
+    for (const item of visible) {
+      const block = put(list, "article", null, "result");
+      const line = put(block, "div", null, "line");
+      put(line, "h3", item.label);
+      put(line, "span", item.status, item.status === "Same wording" ? "aligned" : "different");
+      const pair = put(block, "div", null, "pair");
+      for (const side of ["a", "b"]) {
+        const col = put(pair, "div", null, "quote");
+        put(col, "b", "Document " + side.toUpperCase());
+        if (!item[side].length) put(col, "p", "No paired line");
+        for (const row of item[side]) {
+          put(col, "small", "Line " + row.line);
+          put(col, "p", row.text);
+        }
+      }
+    }
+    el("findings").hidden = false;
+  }
+  el("changes").onchange = render;
+  function compare() {
+    clearResults();
+    try {
+      report = Portable.compare(el("a").value, el("b").value);
+      render();
+      el("count").focus({ preventScroll: true });
+      el("findings").scrollIntoView({ block: "start" });
+    } catch (error) {
+      el("message").textContent = error.message;
+    }
+  }
+  el("compare").onclick = compare;
+  function fill(a, b) {
+    for (const [id, text] of [["a", a], ["b", b]]) {
+      el(id).value = text;
+      el(id).oninput();
+    }
+  }
+  el("example").onclick = () => {
+    if ((el("a").value || el("b").value) && !confirm("Replace both texts with examples?")) return;
+    fill("Minimum CGPA: 7.5\nNotice period: twenty-one days\nCity: Bengaluru",
+         "Minimum CGPA: 7.0\nNotice period: 1 day\nCity: Bengaluru");
+    compare();
+  };
+  el("erase").onclick = () => {
+    fill("", "");
+    el("changes").checked = true;
+    el("a").focus();
+  };
+  el("print").onclick = () => window.print();
+}
+</script>
+</body>
 </html>
