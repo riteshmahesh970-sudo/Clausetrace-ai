@@ -25,7 +25,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import normalize
 
-from ledger import Ledger
+from storage import initialize
+from word_import import read_docx
 from scans import read_scans, read_image
 
 ROOT = Path(__file__).resolve().parent
@@ -686,6 +687,8 @@ def read_pages(name, data, ocr_pages=None):
     elif ext in (".png", ".jpg", ".jpeg"):
         pages = [clean(read_image(data).replace("\n", "\n\n"))]
         ocr_pages.append(1)
+    elif ext == ".docx":
+        pages = [clean(text) for text in read_docx(data, MAX_CHARS, MAX_PAGES)]
     elif ext in (".md", ".txt"):
         try:
             value = data.decode("utf-8-sig")
@@ -693,10 +696,12 @@ def read_pages(name, data, ocr_pages=None):
                 raise ValueError("Choose a UTF-8 text file.")
         except UnicodeDecodeError as exc:
             raise ValueError("Please save your text as UTF-8 first.") from exc
+        if value.count("\f") >= MAX_PAGES or len(value) > 2 * MAX_CHARS:
+            raise ValueError("Split the file into smaller documents first.")
         # Preserve field boundaries in simple forms and key/value lists.
         pages = [clean(re.sub(r"(?<=\d)[ \t]*\r?\n", "\n\n", x)) for x in value.split("\f")]
     else:
-        raise ValueError("Choose a PDF, PNG, JPEG, TXT or Markdown file.")
+        raise ValueError("Choose a PDF, DOCX, PNG, JPEG, TXT or Markdown file.")
     if len(pages) > MAX_PAGES or sum(map(len, pages)) > MAX_CHARS:
         raise ValueError("Split the file into smaller documents first.")
     if not any(terms(p) for p in pages):
@@ -733,43 +738,36 @@ class Store:
         self.lock = threading.RLock()
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.row_factory = sqlite3.Row
-        self.db.executescript("""
-            PRAGMA secure_delete=ON;
-            CREATE TABLE IF NOT EXISTS docs(
-               id TEXT PRIMARY KEY,name TEXT NOT NULL,pages TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS votes(
-               doc TEXT, question TEXT, page INT, pos INT, features TEXT, positive INT,
-               PRIMARY KEY(doc,question,page,pos));
-            CREATE TABLE IF NOT EXISTS decisions(
-               older TEXT, newer TEXT, change_id TEXT, done INTEGER, note TEXT,
-               PRIMARY KEY(older,newer,change_id));
-            CREATE TABLE IF NOT EXISTS history(
-               id INTEGER PRIMARY KEY, sample INT, question TEXT, scope TEXT);
-        """)
-        self.ledger = Ledger(self.db)
-        self.demo = SearchIndex(
-            [p for k, (n, pages) in EXAMPLES.items() for p in make_passages(k, n, pages)]
-        )
-        self.rebuild()
-        self.refit()
+        try:
+            self.ledger = initialize(self.db)
+            self.demo = SearchIndex(
+                [p for k, (n, pages) in EXAMPLES.items() for p in make_passages(k, n, pages)]
+            )
+            self.docs, self.mine = self.build_index()
+            self.model, self.votes = self.fit_ranker()
+        except Exception:
+            self.db.close()
+            raise
 
-    def rebuild(self):
-        self.docs = {
+    def build_index(self):
+        docs = {
             r["id"]: (r["name"], json.loads(r["pages"]))
             for r in self.db.execute("SELECT * FROM docs ORDER BY rowid")
         }
-        self.mine = SearchIndex(
-            [p for k, (n, pages) in self.docs.items() for p in make_passages(k, n, pages)]
+        index = SearchIndex(
+            [p for k, (n, pages) in docs.items() for p in make_passages(k, n, pages)]
         )
+        return docs, index
 
-    def refit(self):
+    def fit_ranker(self):
         rows = self.db.execute(
             "SELECT features,positive FROM votes ORDER BY rowid DESC LIMIT 500"
         ).fetchall()
-        self.model = train_ranker(rows)
-        self.votes = len(rows)
+        return train_ranker(rows), len(rows)
 
     def add(self, name, data, prepared=None):
+        if not data or len(data) > MAX_BYTES:
+            raise ValueError("Choose a nonempty file up to 12 MiB.")
         name = name.replace("\\", "/").split("/")[-1].strip()
         if not name or len(name) > 180 or any(ord(c) < 32 for c in name):
             raise ValueError("Use a shorter document name.")
@@ -792,7 +790,8 @@ class Store:
         with self.db:
             self.db.execute("INSERT INTO docs VALUES(?,?,?)", (key, name, json.dumps(pages)))
             self.ledger.add(key, data, pages, ocr)
-            self.rebuild()
+            fresh = self.build_index()
+        self.docs, self.mine = fresh
         return key, "Indexed"
 
     def remove(self, key):
@@ -804,8 +803,10 @@ class Store:
             self.db.execute("DELETE FROM docs WHERE id=?", (key,))
             self.db.execute("DELETE FROM votes WHERE doc=?", (key,))
             self.db.execute("DELETE FROM history WHERE sample=0 AND (scope=? OR scope='')", (key,))
-            self.rebuild()
-            self.refit()
+            fresh = self.build_index()
+            model = self.fit_ranker()
+        self.docs, self.mine = fresh
+        self.model, self.votes = model
 
     def collection(self, sample):
         return (EXAMPLES, self.demo) if sample else (self.docs, self.mine)
@@ -897,4 +898,5 @@ class Store:
                 "INSERT OR REPLACE INTO votes VALUES(?,?,?,?,?,?)",
                 (doc, question.strip(), page, position, json.dumps(features), int(positive)),
             )
-            self.refit()
+            model = self.fit_ranker()
+        self.model, self.votes = model

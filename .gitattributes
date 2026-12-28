@@ -1,3 +1,4 @@
 * text=auto
-*.cmd text eol=crlf
+# The Windows launcher already contains CRLF in the repository.
+*.cmd -text
 *.pdf binary

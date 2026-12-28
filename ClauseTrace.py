@@ -7,6 +7,8 @@ from contextlib import asynccontextmanager
 import json
 from pathlib import Path
 import secrets
+import re
+import sqlite3
 import socket
 import threading
 import webbrowser
@@ -14,6 +16,7 @@ import webbrowser
 try:
     from fastapi import FastAPI, HTTPException, Request, Query
     from fastapi.responses import HTMLResponse, JSONResponse
+    from fastapi.exceptions import RequestValidationError
     from pydantic import BaseModel, Field
     from starlette.concurrency import run_in_threadpool
     import uvicorn
@@ -22,6 +25,7 @@ try:
     from report import export_html
     from evidence import EvidenceBook
     from evidence_report import render_report
+    from compare_files import summary as review_summary
     from verify_report import verify
 except ImportError as exc:
     raise SystemExit(
@@ -95,7 +99,8 @@ def create_app(path=DATA_PATH):
             store.db.close()
 
     app = FastAPI(
-        title="ClauseTrace AI", version="3.0", docs_url=None, redoc_url=None, lifespan=lifespan
+        title="ClauseTrace AI", version="4.0", docs_url=None, redoc_url=None,
+        openapi_url=None, lifespan=lifespan
     )
     token = secrets.token_urlsafe(24)
 
@@ -104,7 +109,7 @@ def create_app(path=DATA_PATH):
         host = request.headers.get("host", "")
         origin = request.headers.get("origin")
         if (
-            host.split(":")[0] not in ("localhost", "127.0.0.1", "testserver")
+            not re.fullmatch(r"(?:localhost|127\.0\.0\.1|testserver)(?::\d{1,5})?", host)
             or (origin and origin != "http://" + host)
             or (
                 request.url.path.startswith("/api/")
@@ -112,7 +117,17 @@ def create_app(path=DATA_PATH):
             )
         ):
             return JSONResponse({"detail": "Open the app from its local address."}, 403)
+        path = request.url.path
+        # Uvicorn validates HTTP framing. File routes count actual streamed bytes.
+        binary = path in ("/api/upload", "/api/verify") or path.startswith("/api/match/")
+        if request.method == "POST" and not binary:
+            size = request.headers.get("content-length", "")
+            if not size.isdecimal() or "transfer-encoding" in request.headers:
+                return JSONResponse({"detail": "Send a JSON body with a known length."}, 411)
+            if len(size) > 8 or int(size) > 32768:
+                return JSONResponse({"detail": "JSON request exceeds 32 KiB."}, 413)
         response = await call_next(request)
+        response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = (
@@ -121,6 +136,10 @@ def create_app(path=DATA_PATH):
             + "'; connect-src 'self'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         )
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_input(request: Request, exc: RequestValidationError):
+        return JSONResponse({"detail": "Check the request fields and try again."}, 422)
 
     @app.exception_handler(ValueError)
     async def invalid(request: Request, exc: ValueError):
@@ -204,9 +223,11 @@ def create_app(path=DATA_PATH):
 
     @app.delete("/api/votes")
     def reset():
-        with store.lock, store.db:
-            store.db.execute("DELETE FROM votes")
-            store.refit()
+        with store.lock:
+            with store.db:
+                store.db.execute("DELETE FROM votes")
+                model = store.fit_ranker()
+            store.model, store.votes = model
             return {"reset": True}
 
     @app.get("/api/eval")
@@ -222,17 +243,9 @@ def create_app(path=DATA_PATH):
     @app.post("/api/decide")
     def decide(body: Decision):
         with store.lock:
-            result = reviews.record(
+            return reviews.record(
                 body.sample, body.left, body.right, body.change_id, body.done, body.note
             )
-
-            with store.db:
-                ledger.log(
-                    "Revision reviewed" if body.done else "Revision updated",
-                    [body.left, body.right],
-                    [body.change_id, body.done, body.note],
-                )
-            return result
 
     @app.post("/api/report", response_class=HTMLResponse)
     def report(body: DocumentPair):
@@ -251,10 +264,16 @@ def create_app(path=DATA_PATH):
 
     @app.post("/api/export/{kind}")
     def export(kind: str, body: Selection):
-        if kind not in ("html", "json"):
-            raise ValueError("Choose HTML or signed JSON.")
+        if kind not in ("html", "json", "summary"):
+            raise ValueError("Choose HTML, summary or signed JSON.")
         with store.lock:
-            proof = ledger.snapshot(evidence.compare(body.sample, body.ids))
+            result = evidence.compare(body.sample, body.ids)
+            if kind == "summary":
+                counts = review_summary(result)
+                with store.db:
+                    ledger.log("Review counts exported", body.ids, counts)
+                return counts
+            proof = ledger.snapshot(result)
         if kind == "html":
             return HTMLResponse(render_report(proof["report"]))
         return proof
@@ -366,7 +385,10 @@ def main():
         return
     if not 1024 <= args.port <= 65535:
         cli.error("Choose a port between 1024 and 65535.")
-    app = create_app(args.db)
+    try:
+        app = create_app(args.db)
+    except (ValueError, sqlite3.Error, OSError) as exc:
+        cli.error(f"Cannot open workspace: {exc}")
     with socket.socket() as sock:
         try:
             sock.bind(("127.0.0.1", args.port))

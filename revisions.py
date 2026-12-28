@@ -213,4 +213,9 @@ class ReviewBook:
                 "INSERT OR REPLACE INTO decisions VALUES (?,?,?,?,?)",
                 (left, right, change_id, int(done), note),
             )
+            self.store.ledger.log(
+                "Revision reviewed" if done else "Revision updated",
+                [left, right],
+                [change_id, done, note],
+            )
         return dict(done=bool(done), note=note)
