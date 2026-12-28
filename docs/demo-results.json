@@ -416,8 +416,8 @@
     ]
   },
   "policies": {
-    "correct": 21,
-    "total": 21,
+    "correct": 33,
+    "total": 33,
     "rows": [
       {
         "field": "notice",
@@ -543,6 +543,78 @@
         "field": "refund",
         "expected": "aligned",
         "actual": "aligned",
+        "correct": true
+      },
+      {
+        "field": "remote",
+        "expected": "different",
+        "actual": "different",
+        "correct": true
+      },
+      {
+        "field": "remote",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "remote",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "outside",
+        "expected": "aligned",
+        "actual": "aligned",
+        "correct": true
+      },
+      {
+        "field": "outside",
+        "expected": "different",
+        "actual": "different",
+        "correct": true
+      },
+      {
+        "field": "ai_use",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "ai_use",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "recording",
+        "expected": "different",
+        "actual": "different",
+        "correct": true
+      },
+      {
+        "field": "recording",
+        "expected": "absent",
+        "actual": "absent",
+        "correct": true
+      },
+      {
+        "field": "salary",
+        "expected": "different",
+        "actual": "different",
+        "correct": true
+      },
+      {
+        "field": "salary",
+        "expected": "context",
+        "actual": "context",
+        "correct": true
+      },
+      {
+        "field": "salary",
+        "expected": "single",
+        "actual": "single",
         "correct": true
       }
     ]

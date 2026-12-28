@@ -20,3 +20,6 @@ ClauseTrace-Evidence*.pdf
 ClauseTrace-Counts*.json
 exports/
 .pytest_cache/
+models/
+*.gguf
+*.onnx

@@ -54,6 +54,9 @@ def check_portable(page):
     page.locator("#try").click()
     page.locator("#example").click()
     assert page.locator(".result").count() == 2
+    page.locator("#filter").fill("7.5")
+    assert page.locator(".result").count() == 1
+    page.locator("#filter").fill("")
     page.locator("#changes").uncheck()
     assert page.locator(".result").count() == 3
     page.locator("#erase").click()
@@ -69,6 +72,38 @@ def check_portable(page):
     fit(page)
     page.locator("#erase").click()
     assert page.locator("#results").text_content() == ""
+
+
+    page.locator("#match").click()
+    images = [ROOT / "docs/images" / name for name in ["ask-library.png", "review-changes.png"]]
+    for selector, path in zip(["#original", "#copy"], [images[0]] * 2):
+        page.locator(selector).set_input_files(path)
+    page.get_by_text("Compare files", exact=True).click()
+    page.get_by_text("Identical file bytes", exact=True).wait_for()
+    page.locator("#copy").set_input_files(images[1])
+    page.get_by_text("Compare files", exact=True).click()
+    page.get_by_text("File bytes differ", exact=True).wait_for()
+    fit(page)
+    from io import BytesIO
+    from PIL import Image
+
+    def picture(value):
+        buffer = BytesIO()
+        image = Image.new("RGB", (120, 35), "white")
+        image.putpixel((15, 10), (value, 0, 0))
+        image.save(buffer, "PNG")
+        return buffer.getvalue()
+    for selector, value in [("#original", 255), ("#copy", 0)]:
+        page.locator(selector).set_input_files({"name": "test.png", "mimeType": "image/png",
+                                                "buffer": picture(value)})
+    page.get_by_text("Compare files", exact=True).click()
+    page.locator("#binaryOutput canvas").wait_for()
+    assert "1 preview pixel" in page.locator("#binaryOutput").inner_text()
+    fit(page)
+    if os.environ.get("CT_SCREENSHOTS") and page.viewport_size["width"] == 390:
+        page.screenshot(path=str(Path(os.environ["CT_SCREENSHOTS"]) / "phone.png"), full_page=True)
+    page.get_by_text("Clear files", exact=True).click()
+    assert page.locator("#binaryOutput").text_content() == ""
 
 
 def check_app(page, url):
@@ -98,6 +133,42 @@ def check_app(page, url):
     page.reload()
     page.locator("[data-fields=reviewed]").click()
     assert page.locator("[data-field]").count() == 1
+    page.locator("#nav [data-go=research]").click()
+    page.get_by_text("Compare CGPA requirements", exact=True).click()
+    page.get_by_text("Sources need review", exact=True).wait_for(timeout=75000)
+    assert page.locator("[data-cite]").count() >= 2
+    page.locator("[data-cite]").first.click()
+    page.wait_for_selector("#modal mark")
+    page.keyboard.press("Escape")
+    page.locator("#researchScope").select_option("late")
+    assert page.locator(".turn").count() == 0
+    page.locator("#researchQ").fill("What is the minimum CGPA?")
+    page.locator("#runResearch").click()
+    page.wait_for_selector(".turn", timeout=90000)
+    assert "7.0" in page.locator(".citations").inner_text()
+    if os.environ.get("CT_TEST_AI"):
+        assert "7.0" in page.locator(".draft").inner_text()
+    if os.environ.get("CT_SCREENSHOTS"):
+        page.screenshot(path=str(Path(os.environ["CT_SCREENSHOTS"]) / "research.png"), full_page=True)
+    page.locator("#follow").check()
+    page.locator("#researchQ").fill("Which applicants?")
+    page.locator("#draft").uncheck()
+    page.locator("#runResearch").click()
+    page.locator(".turn").nth(1).wait_for()
+    page.set_viewport_size({"width": 360, "height": 780})
+    fit(page)
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.locator("#nav [data-go=inspect]").click()
+    page.locator("#inspectSample").click()
+    page.wait_for_selector("img.redline", timeout=20000)
+    assert page.locator("img.redline").count() == 2
+    if os.environ.get("CT_SCREENSHOTS"):
+        page.screenshot(path=str(Path(os.environ["CT_SCREENSHOTS"]) / "inspection.png"), full_page=True)
+    page.locator("#inspect0").set_input_files(ROOT / "samples/Internship-Original.pdf")
+    page.locator("#inspect1").set_input_files(ROOT / "samples/Internship-Revised.pdf")
+    page.locator("#inspectRun").click()
+    page.wait_for_selector("img.redline", timeout=20000)
+    assert "File bytes differ" in page.locator("#inspectOutput").inner_text()
     page.set_viewport_size({"width": 360, "height": 780})
     fit(page)
 
@@ -127,6 +198,7 @@ def main():
         assert not errors, errors
         assert not outbound, outbound
         print("PASS portable sample, TXT input, differences, clearing and widths 320/390/1280")
+        print("PASS phone file checks, research, follow-up, source dialog, PDF comparison and mobile layout")
         print("PASS local review queue, persistence, downloads, width 360 and no external requests")
 
 

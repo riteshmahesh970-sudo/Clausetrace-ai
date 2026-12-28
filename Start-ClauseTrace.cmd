@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "ORT_DISABLE_TELEMETRY=1"
 title ClauseTrace AI
 pushd "%~dp0"
 if not exist "web\app.html" goto :extract

@@ -1,6 +1,8 @@
 "use strict";
 
 const icons = {
+  research: "M3 4h18v13H9l-5 4V4M7 8h10M7 12h6",
+  inspect: "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 12a5 5 0 1 1 10 0a5 5 0 1 1-10 0M16 16l3 3",
   evidence: "M2 3h6v5H2zM2 16h6v5H2zM16 9h6v6h-6zM8 5.5C14 5.5 10 12 16 12M8 18.5C14 18.5 10 12 16 12",
   audit: "M12 2l8 3v7q0 6-8 10-8-4-8-10V5zM8 12l3 3 5-6",
   adjust: "M3 7h4m4 0h10M3 17h11m4 0h3M7 5h4v4H7zM14 15h4v4h-4z",
@@ -46,6 +48,8 @@ let state,
   selected = [];
 const labels = {
   evidence: "Evidence map",
+  research: "Research",
+  inspect: "Inspect files",
   revisions: "Review changes",
   ask: "Ask library",
   compare: "Compare answers",
@@ -314,6 +318,8 @@ function render() {
   if (view === "evidence") v = mapView();
   else if (view === "audit") v = auditView();
   else if (view === "revisions") v = reviewView();
+  else if (view === "research") v = researchView();
+  else if (view === "inspect") v = inspectionView();
   else if (view === "lab") v = lab();
   else if (view === "docs")
     v =
@@ -357,6 +363,8 @@ function render() {
     v += '<p class="small mt">DOCX page numbers refer to sections separated by manual page breaks. Check the original for layout, headers and footnotes.</p>';
   }
   $("content").innerHTML = v;
+  if (view === "research") bindResearch();
+  if (view === "inspect") bindInspection();
   if (view === "evidence") drawWires();
   if ($("query"))
     $("query").onsubmit = (e) => {

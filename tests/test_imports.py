@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 import re
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from ClauseTrace import create_app
@@ -130,3 +131,25 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.request("/api/upload?name=bad.docx", b"broken"))[0], 400)
         docs = json.loads((await self.request("/api/state"))[1])["docs"]
         self.assertEqual([d["id"] for d in docs if not d["sample"]], [key])
+
+    async def test_inspection_is_ephemeral(self):
+        from engine import ROOT
+        a = (ROOT / "samples/Internship-Original.pdf").read_bytes()
+        b = (ROOT / "samples/Internship-Revised.pdf").read_bytes()
+        code, data = await self.request(f"/api/inspect?split={len(a)}", a+b)
+        self.assertEqual(code, 200)
+        self.assertTrue(any(p["state"] == "changed" for p in json.loads(data)["comparisons"]))
+        self.assertEqual((await self.request(f"/api/inspect?split={len(a)}", a))[0], 400)
+        self.assertEqual((await self.request("/api/inspect", a, **{"x-local-token": ""}))[0], 403)
+        self.assertTrue(all(d["sample"] for d in json.loads((await self.request("/api/state"))[1])["docs"]))
+
+    async def test_research_citations_and_no_chat_storage(self):
+        with patch("research.MiniLM", side_effect=ImportError):
+            code, reply = await self.request("/api/research", b'{"q":"What is the minimum CGPA?"}')
+        self.assertEqual(code, 200)
+        refs = json.loads(reply)["sources"]
+        self.assertTrue(refs)
+        for ref in refs:
+            path = "/api/document/" + ref["doc"] + "?page=" + str(ref["page"])
+            self.assertIn(ref["quote"], json.loads((await self.request(path))[1])["text"])
+        self.assertEqual(json.loads((await self.request("/api/state"))[1])["history"], [])

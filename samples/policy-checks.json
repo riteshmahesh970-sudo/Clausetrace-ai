@@ -124,5 +124,77 @@
     "aligned",
     "Refund window is twenty-eight days.",
     "Refund period is 28 days."
+  ],
+  [
+    "remote",
+    "different",
+    "Remote work is permitted.",
+    "Working from home is forbidden."
+  ],
+  [
+    "remote",
+    "context",
+    "Employees may work remotely.",
+    "Interns cannot work remotely."
+  ],
+  [
+    "remote",
+    "context",
+    "Employees may work remotely with approval.",
+    "Employees must not work from home."
+  ],
+  [
+    "outside",
+    "aligned",
+    "Staff are not allowed to take a second job.",
+    "Staff cannot hold a second job."
+  ],
+  [
+    "outside",
+    "different",
+    "Outside employment is optional.",
+    "Outside employment is mandatory."
+  ],
+  [
+    "ai_use",
+    "context",
+    "AI tools are allowed.",
+    "AI tools are required."
+  ],
+  [
+    "ai_use",
+    "context",
+    "Students may use AI tools.",
+    "Students must not use generative AI tools."
+  ],
+  [
+    "recording",
+    "different",
+    "Participants can record meetings.",
+    "Recording meetings is prohibited for participants."
+  ],
+  [
+    "recording",
+    "absent",
+    "Can I record meetings?",
+    "See meeting recordings on the portal."
+  ],
+  [
+    "salary",
+    "different",
+    "Monthly salary is INR 30,000.",
+    "Salary is INR 80,000 per month."
+  ],
+  [
+    "salary",
+    "context",
+    "Annual salary is USD 30,000.",
+    "Monthly salary is INR 30,000."
+  ],
+  [
+    "salary",
+    "single",
+    "Monthly salary is INR 55,000.",
+    "Monthly salary is between USD 5,000 and USD 10,000."
   ]
 ]

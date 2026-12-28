@@ -1,4 +1,4 @@
-# ![ClauseTrace AI v4](docs/images/clausetrace.svg)
+# ![ClauseTrace AI v5](docs/images/clausetrace.svg)
 
 <p align="center">
   <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/actions/workflows/check.yml"><img src="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/actions/workflows/check.yml/badge.svg?branch=main" alt="Windows and Linux checks"></a>
@@ -15,20 +15,32 @@
   <a href="#benchmarks">Benchmarks</a>
 </p>
 
-**ClauseTrace AI v4** compares notices, policies and revisions on your computer. It flags conflicting details, shows the exact page behind each answer and lets you record which source you used. After setup, it runs offline without an API key.
+**ClauseTrace AI v5** compares notices, policies and revisions on your computer. It flags conflicting details, shows the exact page behind each answer and lets you record which source you used. After setup, it runs offline without an API key.
 
-**On a phone?** Save [the portable edition](docs/index.html) using GitHub’s **Download raw file** action and open the saved HTML file in a browser with JavaScript enabled. Tap **Compare my text**. Paste two notices or open UTF-8 TXT or Markdown files, one detail per line. Tap **Try example** for an instant comparison.
+**On a phone?** Save [the portable edition](docs/index.html) using GitHub’s **Download raw file** action and open the saved HTML file in a browser with JavaScript enabled. Tap **Compare my text**. Paste two notices or open UTF-8 TXT or Markdown files, one detail per line. Tap **Try example** for an instant comparison. Choose **Check files** to compare two copies of a file or highlight differences in two photos.
 
 | What you need | Portable HTML | Full Python app |
 | --- | --- | --- |
 | Compare wording with line references | Two texts, 500 lines and 64,000 characters each | Search, revisions and a field map for 2–8 sources |
+| Compare files | Byte comparison and compatible image previews | PDF and image metadata, nonprinting text and changed pixels |
+| Ask a question | Filter your comparison by phrase | Cited search plus optional offline retrieval-augmented generation (RAG) |
 | Read sample evidence | Four fields with expandable source pages | The sample library plus your own files |
 | Read PDFs, Word files and scans | Paste the relevant text | Local parsing and CPU OCR |
 | Keep a decision or sign a report | Print visible results, no saved library | Persistent workspace, signed JSON and counts-only export |
 
 The portable tool groups matching labels and compares wording. It ignores extra spaces and line order. Similar wording can have different meanings, and equivalent quantities written differently may be flagged. It makes no network requests and uses no browser storage. Clear the inputs after use on shared devices.
 
-[Release notes and upgrade guide](docs/release-v4.md) · [Contributing](CONTRIBUTING.md) · [Privacy and limits](SECURITY.md)
+[Release notes and upgrade guide](docs/release-v5.md) · [Contributing](CONTRIBUTING.md) · [Privacy and limits](SECURITY.md)
+
+## New in v5
+
+- **Research** combines the existing keyword ranker with optional MiniLM embeddings. A local Qwen model can draft a short answer from the leading passage. Read each source and check its page. When the retrieved values disagree, the app can withhold the draft.
+- **Inspect files** checks a PDF or image in memory. Add a second version for a visual comparison. Changed pixels, hidden text and metadata are clues for a reviewer. They cannot establish forgery.
+- **Policy checks** now cover salary and four types of permission, including remote work. A difference in audience or an exception can move a result to **Check context**.
+
+| Research with a cited page | Visual comparison of the sample PDFs |
+| --- | --- |
+| [![Question, answer and source](docs/images/research.png)](docs/images/research.png) | [![Highlighted changed pixels](docs/images/inspection.png)](docs/images/inspection.png) |
 
 ## Would a student with a 7.2 CGPA qualify?
 
@@ -91,10 +103,18 @@ Minimal Linux installations may need system libraries for OpenCV. Recreate the v
 
 Keep the terminal open. The app tries `http://127.0.0.1:8765` first. If that port is busy, use the address it prints. Press **Ctrl+C** to stop it.
 
+### Optional local AI
+
+On Windows, double-click [Setup-Local-AI.cmd](Setup-Local-AI.cmd). Alternatively run `python setup_local_ai.py` inside the project environment. Setup uses the internet once for packages and about 515 MB of model files. Restart the app and select **Research**. [Setup, local checks and limits](docs/release-v5.md#optional-local-ai) include the smaller embeddings-only option.
+
+Try **Compare CGPA requirements** in Research, then select **Internship-Revised.pdf** and ask the same question. The draft uses the first result only and may be wrong. Ordinary search works without the model download.
+
 ## Features
 
 | Workspace | What you can do |
 | --- | --- |
+| **Research** | Ask a question, optionally include the previous question and open numbered sources. |
+| **Inspect files** | Review PDF or image metadata and differences. Choose **Try sample PDFs** for a walkthrough. |
 | **Evidence map** | Filter by **Needs review** or **Reviewed**. Inspect the reasons, missing sources and quotes. Pick a source or leave a note. |
 | **Review changes** | Compare two versions word by word. Filter additions, removals and edits, add notes and export a review. |
 | **Ask library** | Ask a question and get quoted passages with page numbers. Inspect ranking signals or flag a result as irrelevant. |
@@ -119,7 +139,7 @@ Keep the terminal open. The app tries `http://127.0.0.1:8765` first. If that por
 <details>
 <summary><strong>Which fields and warnings does the map support?</strong></summary>
 
-The 12 English field rules cover application deadlines, minimum CGPA, stipends, programme duration, application fees, security deposits, minimum attendance, notice periods, payment terms, probation, data retention and refund windows.
+The 17 English field rules cover application deadlines, minimum CGPA, stipends, programme duration, application fees, security deposits, minimum attendance, notice periods, payment terms, probation, data retention, refund windows, salary, remote work, outside employment, AI tool use and recording meetings. Permission checks cover explicit phrases such as “Staff may work remotely” and “Remote work is prohibited for staff”. Unfamiliar wording may be missed.
 
 - **Values differ** flags comparable values that disagree. Check the cohort, effective date and authority.
 - **Values match** means the extracted values agree. A shared mistake can still pass this check.
@@ -148,6 +168,8 @@ The command uses a temporary in-memory library. By default it prints only counts
 | PDF and image processing | pypdf, PDFium, Pillow, RapidOCR, ONNX Runtime | [scans.py](scans.py) · [engine.py](engine.py) |
 | Search and ranking | NumPy, scikit-learn, BM25, TF-IDF, truncated SVD, logistic regression | [engine.py](engine.py) |
 | Comparison | English extraction rules, value normalization, text similarity and word-level differences | [evidence.py](evidence.py) · [revisions.py](revisions.py) |
+| Optional local inference | [MiniLM retrieval](research.py), [Qwen generation](generation.py), [model checks](model_files.py) |
+| PDF and image inspection | [PDFium, Pillow and SHA-256](inspection.py) |
 | Storage and integrity | SQLite, SHA-256, Ed25519 | [storage.py](storage.py) · [ledger.py](ledger.py) · [verify_report.py](verify_report.py) |
 | Testing | unittest and GitHub Actions on Windows and Linux | [Tests](tests/) · [Workflow](.github/workflows/check.yml) |
 
@@ -163,6 +185,9 @@ flowchart TD
     O --> L
     L --> Q["Rank passages"]
     L --> E["Compare field values"]
+    Q --> S["Optional MiniLM reranking"]
+    S --> G["Optional Qwen draft"]
+    G --> R
     L --> D["Align two versions"]
     Q --> R["Review cited pages"]
     E --> R
@@ -191,11 +216,13 @@ flowchart TD
 | PDF answers with the required quote and page | 9 / 9 |
 | Unsupported PDF questions declined | 4 / 4 |
 | Three-document comparison | 12 excerpts, 3 differences, 1 match |
-| Synthetic rule cases classified as labelled | 21 / 21 |
+| Synthetic rule cases classified as labelled | 33 / 33 |
 
-All three ranking methods tied on this small fictional set. The correct page for the South Campus study-room question ranked second, and the app declined to answer. These examples cannot establish accuracy on unseen files. The [21 policy fixtures](samples/policy-checks.json) exercise hand-written rules and include deliberately ambiguous inputs. These regression tests cannot establish accuracy on independent documents.
+All three ranking methods tied on this small fictional set. The correct page for the South Campus study-room question ranked second, and the app declined to answer. These examples cannot establish accuracy on unseen files. The [33 policy fixtures](samples/policy-checks.json) exercise hand-written rules and include deliberately ambiguous inputs. These regression tests cannot establish accuracy on independent documents.
 
-In one Linux CPU run, the first scanned FAQ import and reindex took **5.15 seconds**. The median of 20 warm scoped searches was **3.64 ms**. These times exclude app startup and browser rendering. Hardware, document layout and model initialization affect latency. See [the measured workload](measure_speed.py).
+The recorded checks exercise the standard search and comparison engine. Run `python verify_local_ai.py` after model setup for a separate four-case smoke test. No independent accuracy rate is available for generated answers or file inspection.
+
+In one Linux CPU run, the first scanned FAQ import and reindex took **5.45 seconds**. The median of 20 warm scoped searches was **5.62 ms**. These times exclude app startup and browser rendering. Hardware, document layout and model initialization affect latency. See [the measured workload](measure_speed.py).
 
 <details>
 <summary><strong>Run the tests and rebuild the offline demo</strong></summary>
@@ -240,7 +267,7 @@ The evaluator uses an in-memory library. Keep the results private because they i
 
 ## Data and verification
 
-**Upgrading from v3?** Close the app and back up the database. Start v4 with the same path. It keeps the original filename, imports unversioned v3 tables in a transaction and preserves the signing key. Read the [upgrade guide](docs/release-v4.md) before reverting.
+**Upgrading from v3 or v4?** Close the app and back up the database. Start v5 with the same path. It keeps the original filename, imports unversioned v3 tables in a transaction and preserves the signing key. Read the [upgrade guide](docs/release-v5.md) before reverting.
 
 **Single-user, local storage.** The unencrypted database at `~/ClauseTrace-AI/clausetrace-v3.sqlite3` contains extracted text, filenames, history, feedback, review notes, activity and a private signing key. The app discards original upload bytes after processing. Protect the database and backups, keep the server on localhost and review exports before sharing them.
 

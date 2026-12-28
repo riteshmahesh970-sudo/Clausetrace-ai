@@ -18,6 +18,7 @@ When changing the portable edition, edit [the template](web/example.html) or [th
 
 - Node 20 or newer can run `node --test tests/portable.test.js`. The Python suite also invokes these tests when Node is present.
 - For an optional local browser check, install Playwright in the test environment with `python -m pip install playwright`, run `python -m playwright install chromium`, then run `python tests/browser_smoke.py`. It uses a temporary database, checks mobile widths and rejects outgoing requests outside loopback and the local file.
+- Test both core-only and optional model configurations. After setup use `python model_files.py --check` and `python verify_local_ai.py`. Set `CT_TEST_AI=1` for a browser check that requires a generated answer. Keep model weights and private workspaces outside the repository.
 - Run `python measure_speed.py` for illustrative timings. Record the environment, measured workload and whether the run includes OCR startup. Use separate evidence for claims about accuracy.
 - A change to extraction needs a positive example and an ambiguous or unsupported case. Keep quoted text and original page references intact. Changes to storage need a rollback test and an older database test.
 
