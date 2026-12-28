@@ -1,0 +1,31 @@
+.workbench { max-width: 980px; margin-top: 22px; }
+.research-panel { background: #f5f9f9; border: 1px solid #cddfdd; border-radius: 16px; padding: clamp(14px, 3vw, 24px); }
+.research-panel label { font-size: 14px; }
+.research-panel input[type=checkbox] { accent-color: #086b5f; width: 17px; height: 17px; }
+.research-panel select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+#researchQ { display: block; width: 100%; margin: 16px 0; min-height: 87px; padding: 13px 15px; resize: vertical; border: 1px solid #c0cece; border-radius: 10px; font: inherit; color: inherit; font-size: 17px; }
+#researchQ:focus { outline: 2px solid #168273; }
+.prior { display: block; overflow-wrap: anywhere; margin-top: 10px; }
+.prior[hidden] { display: none; }
+.turn { border-top: 1px solid var(--line); padding: 20px 0; }
+.workbench .response { border-radius: 8px; padding: 13px 16px; margin-top: 12px; background: #e7f6f1; color: #11594d; }
+.workbench .response.warning { background: #fff3e5; color: #783b0b; }
+.workbench .response p { margin-top: 3px; font-size: 14px; }
+.workbench .response .draft { color: #133840; font-size: 19px; margin: 6px 0; }
+.citations, .inspect-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(330px,100%),1fr)); }
+.citations { margin-top: 13px; }
+.citations > *, .workbench .source { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.citations .source b { background: #e5f5f2; border-radius: 6px; color: #0c6559; padding: 4px 7px; }
+.citations .box { padding: 18px; }
+.workbench code { overflow-wrap: anywhere; white-space: normal; }
+.droparea { display: block; min-width: 0; padding: 18px; background: var(--soft); border-radius: 12px; border: 1px dashed #abbaca; }
+.droparea input { display: block; font-size: 14px; margin-top: 12px; max-width: 100%; min-width: 0; }
+.droparea input::file-selector-button { cursor: pointer; background: white; border: 1px solid #cdd7dd; border-radius: 7px; padding: 7px; color: #07584c; }
+.redline { width: 100%; display: block; border: 1px solid #dae1e9; margin-top: 12px; }
+@media (max-width:540px) {
+  #runResearch, #inspectRun { width: 100%; }
+  .workbench .spread { gap: 12px; }
+  .workbench .box { padding: 13px; }
+}
+#researchExamples[hidden] { display: none; }
+#researchStatus { padding-bottom: 8px; }

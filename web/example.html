@@ -96,6 +96,15 @@
       .line {gap:6px}
       article {padding:14px}
     }
+    #binary input {display:block;margin-top:12px;max-width:100%;font-size:14px}
+    #binary input::file-selector-button {background:#e3f1ef;color:#095b51;padding:11px;border:0;border-radius:8px;font-weight:600;cursor:pointer}
+    #binary code {display:block;overflow-wrap:anywhere;font-size:13px;margin:8px 0 16px}
+    #binary canvas {display:block;max-width:100%;height:auto;margin-top:12px;border:1px solid var(--line)}
+    #binary .editor {overflow-wrap:anywhere}
+    #binaryOutput {margin-top:18px}
+    #binaryOutput h2 {margin-bottom:10px}
+    #filter {display:block;width:100%;min-width:0;margin:12px 0;border:1px solid #aabfbb;border-radius:9px;font-size:16px;padding:11px}
+    @media(max-width:580px){.modes button {padding:9px 4px;font-size:13px;line-height:1.25;flex:1 1 0;min-width:0}}
     @media print {
       nav,.modes,button,.editors,#own>.lead,#own>.label,#findings label,summary,.actions {display:none}
       #sample .panel[hidden] {display:block!important}
@@ -114,13 +123,14 @@
       </svg>
       <span>ClauseTrace <em>AI</em></span>
     </div>
-    <span class="version">Offline · v4</span>
+    <span class="version">Offline · v5</span>
   </div></header>
   <main>
     <noscript>Open this file in a browser with JavaScript enabled to compare text. You can read all four sample fields below.</noscript>
     <div class="modes" role="group" aria-label="Choose a review mode">
       <button id="case" aria-pressed="true">Sample case</button>
       <button id="try" aria-pressed="false">Compare my text</button>
+      <button id="match" aria-pressed="false">Check files</button>
     </div>
     <div id="sample">
       <div class="label">Placement office · Fictional case</div>
@@ -132,6 +142,20 @@
       <aside><b>What would you check next?</b> Two documents agree on 7.5, but one could be out of date.
         Confirm which notice applies to your cohort with the placement office.</aside>
       <p class="footnote">The full app extracted these excerpts from three bundled sample PDFs. Use <b>Compare my text</b> to try two notices on this device.</p>
+    </div>
+    <div id="binary" hidden>
+      <div class="label">On-device file check</div>
+      <h1>Are these the same file?</h1>
+      <p class="lead">Choose a trusted original and a second copy. Compare the exact bytes of two files, including PDFs. For two PNGs or JPEGs, you can also see which pixels changed.</p>
+      <form id="binaryForm">
+        <div class="pair editors">
+          <label class="editor"><b>A · Original</b><input id="original" type="file" required></label>
+          <label class="editor"><b>B · Second copy</b><input id="copy" type="file" required></label>
+        </div>
+        <div class="actions"><button class="primary">Compare files</button><button type="reset">Clear files</button></div>
+      </form>
+      <p class="footnote">Up to 12 MiB each. Files stay in this tab. A difference can be as small as a metadata edit. A match only shows that the two copies have the same bytes.</p>
+      <div id="binaryOutput" role="status" aria-live="polite"></div>
     </div>
     <div id="own" hidden>
       <div class="label">Local text comparison</div>
@@ -160,12 +184,13 @@
       <p class="footnote">Up to 500 lines and 64,000 characters per side. This tool groups labels and compares wording, ignoring extra spaces and line order. It can pair unrelated lines. Check the originals before acting.</p>
       <div id="findings" hidden>
         <div class="counter"><h2 id="count" tabindex="-1"></h2><label><input type="checkbox" checked id="changes">Differences only</label></div>
+        <input type="search" autocomplete="off" id="filter" aria-label="Filter results" placeholder="Find a phrase or amount in these lines">
         <div id="results"></div>
         <button id="print">Print visible results</button>
         <p class="footnote">Printing includes the text shown above. Clear both inputs when you finish.</p>
       </div>
     </div>
-    <footer>ClauseTrace AI · Portable edition · PDF, Word, OCR and signing require the Python app</footer>
+    <footer>ClauseTrace AI · Portable edition · PDF text extraction, Word, OCR, AI drafting and signing require the Python app</footer>
   </main>
   <script>/*__PORTABLE__*/</script>
 </body>
