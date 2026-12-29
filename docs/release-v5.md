@@ -1,6 +1,15 @@
-# ClauseTrace AI 5.0
+# ClauseTrace AI 5.0.1
 
 Compare documents on a local computer, inspect a changed PDF or image, or check two files directly on a phone. No API key is needed. The phone edition is a standalone HTML file. The Python app adds OCR, saved review decisions, report signing and optional local language models.
+
+## What changed in 5.0.1
+
+- **Phone** · When a replacement file fails to load, the old comparison disappears. Edit the affected text or choose another file to compare again. The file checker also does less work per pixel.
+- **Search** · Changing your question or selection hides stale results. Late responses cannot replace a newer search. Search filters out bare questions and checks for conflicting fee labels such as application and late fees.
+- **Evidence** · An extra tax, a different payment frequency or a conditional notice period can trigger review. Ambiguous numbers such as a CGPA of `7,5` are skipped. Read the source before treating two amounts as equivalent.
+- **Local drafts** · Reordered facts, dropped units and shortened conditional clauses can cause a draft to be withheld. The original passages remain available. Language checks can reject a valid paraphrase or miss a change in meaning.
+
+The database format is unchanged. Download a fresh copy of the standalone HTML to get the phone fixes. Files saved to your device do not update automatically.
 
 ## Try a real comparison
 
