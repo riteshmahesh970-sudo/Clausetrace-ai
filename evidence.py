@@ -11,6 +11,7 @@ from ledger import now
 from obligations import TOPICS, permissions, policy_reasons
 from verify_report import canonical, digest
 
+ENGINE_VERSION = "5.0.1"
 FIELDS = {
     "deadline": "Application deadline",
     "cgpa": "Minimum CGPA",
@@ -56,6 +57,17 @@ CURRENCY = {
 MONEY = re.compile(
     r"(?<!\w)(inr|rs\.?|usd|gbp|eur|[₹$£€])\s*(\d[\d,]{0,16}(?:\.\d{1,2})?)(?!\d|\.\d|[a-z])"
 )
+MONEY_FIELDS = {"stipend", "fee", "deposit", "salary"}
+PAY_RATES = {
+    "month": r"\bmonthly\b|(?:\b(?:per|a)\s+|/\s*)(?:month|mo)\b",
+    "year": r"\b(?:annually|annual|yearly)\b|(?:\b(?:per|a|an)\s+|/\s*)(?:year|yr|annum)\b",
+    "week": r"\bweekly\b|(?:\b(?:per|a)\s+|/\s*)(?:week|wk)\b",
+    "day": r"\bdaily\b|(?:\b(?:per|a)\s+|/\s*)day\b",
+    "hour": r"\bhourly\b|(?:\b(?:per|an)\s+|/\s*)(?:hour|hr)\b",
+    "semester": r"(?:\b(?:per|a)\s+|/\s*)(?:semester|sem)\b",
+}
+EXTRAS = re.compile(r"[+%]|\b(?:plus|tax(?:es)?|gst|vat|excluding|including|extra|additional|surcharge)\b")
+AMBIGUOUS_NUMBER = re.compile(r"\d,\d|(?<!\d)[.,]\d|[-−–]\s*\d")
 ONES = "one two three four five six seven eight nine".split()
 TEENS = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -117,10 +129,17 @@ def deadline(s):
 def money(s):
     if re.search(r"\d\s*(?:-|–|to)\s*\d", s):
         return
-    matches = MONEY.findall(s)
+    matches = list(MONEY.finditer(s))
     if len(matches) != 1 or re.search(r"\b(?:lakh|lakhs|crore|million|thousand|billion)\b", s):
         return
-    cur, amount = matches[0]
+    match = matches[0]
+    if re.search(r"[-−–]\s*$", s[:match.start()]):
+        return
+    # Keep explicit percentage conditions for review, but never silently drop a second amount.
+    rest = s[:match.start()] + " " + s[match.end():]
+    if re.search(r"\d", re.sub(r"\d+(?:\.\d+)?\s*%", "", rest)):
+        return
+    cur, amount = match.groups()
     amount = amount.rstrip(",")
     if not re.fullmatch(
         r"(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?", amount
@@ -128,12 +147,7 @@ def money(s):
         return
     value = Decimal(amount.replace(",", ""))
     period = ""
-    for term, pattern in [
-        ("month", r"\bmonthly\b|(?:per\s+|/\s*)month\b"),
-        ("year", r"\b(?:annually|annual|yearly)\b|(?:per\s+|/\s*)(?:year|annum)\b"),
-        ("week", r"\bweekly\b|(?:per\s+|/\s*)week\b"),
-        ("day", r"\bdaily\b|(?:per\s+|/\s*)day\b"),
-    ]:
+    for term, pattern in PAY_RATES.items():
         if re.search(pattern, s):
             if period:
                 return
@@ -171,16 +185,17 @@ def candidates(sentence):
     ):
         yield "deadline", deadline(s)
     if "cgpa" in s and re.search(r"\b(?:minimum|min|at least|required|eligibility)\b|>=", s):
-        s_grade = re.sub(r"(?<=\d)\s*(?:/|out of)\s*10\b", "", s)
-        values = re.findall(r"(?<![\d.,])(\d{1,2}(?:\.\d+)?)(?!\d|\.\d)", s_grade)
-        if len(values) == 1 and 0 <= float(values[0]) <= 10:
+        s_grade = re.sub(r"(?<=\d)\s*(?:/|out of)\s*10\b(?![.,]\d)", "", s)
+        values = re.findall(r"\d+(?:\.\d+)?", s_grade)
+        if (len(values) == 1 and "%" not in s_grade and not AMBIGUOUS_NUMBER.search(s_grade)
+                and re.fullmatch(r"\d{1,2}(?:\.\d{1,6})?", values[0]) and Decimal(values[0]) <= 10):
             value = format(Decimal(values[0]).normalize(), "f")
             yield "cgpa", value if "." in value else value + ".0"
         else:
             yield "cgpa", None
     if "attendance" in s and re.search(r"\b(?:minimum|min|required|at least)\b", s):
         values = re.findall(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*%", s)
-        if len(values) == 1 and float(values[0]) <= 100:
+        if len(values) == 1 and not AMBIGUOUS_NUMBER.search(s) and Decimal(values[0]) <= 100:
             yield "attendance", format(Decimal(values[0]).normalize(), "f") + "%"
         else:
             yield "attendance", None
@@ -243,6 +258,14 @@ def extract(pages, omitted=None):
                 if field in ("cgpa", "attendance"):
                     context = context.replace("at least", "")
                 risky = field not in TOPICS and bool(CAUTION.search(context))
+                if field in MONEY_FIELDS:
+                    rate = value.partition(" / ")[2]
+                    remainder = re.sub(PAY_RATES[rate], "", context) if rate else context
+                    risky |= bool(EXTRAS.search(context) or re.search(r"\bper\b|/\s*[a-z]", remainder))
+                elif field == "attendance":
+                    risky |= len(re.findall(r"\d+(?:\.\d+)?", context)) > 1
+                elif field in PERIOD_FIELDS:
+                    risky |= bool(re.search(r"\b(?:from|starting|following|upon)\b", context))
                 claims.append(dict(field=field, value=value, quote=quote, page=page, caution=risky))
     return claims, skipped
 
@@ -269,7 +292,7 @@ def assess(field, refs, incomplete=False):
                  for r in refs}
         if len(basis) > 1 or any(" / " not in v for v in values):
             reasons.append("Salary bases differ or a pay period is missing.")
-    if field in {"stipend", "fee", "deposit", "salary"}:
+    if field in MONEY_FIELDS:
         if len({v.split()[0] for v in values}) > 1:
             reasons.append("Currencies differ or use different symbols.")
         if len({v.partition(" / ")[2] for v in values}) > 1:
@@ -389,7 +412,7 @@ class EvidenceBook:
             sample=sample,
             sources=sources,
             groups=groups,
-            engine_version="5.0",
+            engine_version=ENGINE_VERSION,
             counts=dict(Counter(g["status"] for g in groups)),
         )
 

@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/download/v5.0.0/ClauseTrace-Mobile-v5.html"><img src="docs/images/download-mobile.svg" alt="Download phone HTML" width="138" height="37"></a>
-  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/download/v5.0.0/ClauseTrace-AI-v5.zip"><img src="docs/images/download-desktop.svg" alt="Download desktop ZIP" width="138" height="37"></a>
+  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/latest/download/ClauseTrace-Mobile-v5.html"><img src="docs/images/download-mobile.svg" alt="Download phone HTML" width="138" height="37"></a>
+  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/latest/download/ClauseTrace-AI-v5.zip"><img src="docs/images/download-desktop.svg" alt="Download desktop ZIP" width="138" height="37"></a>
 </p>
 
 <p align="center">
@@ -45,13 +45,13 @@ All three deadlines are at 5 pm. The map treats “eight weeks” and “8 weeks
 
 ## Quick start
 
-**On your phone** · [Download the standalone HTML](https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/download/v5.0.0/ClauseTrace-Mobile-v5.html) and open the saved file in a browser with JavaScript enabled.
+**On your phone** · [Download the standalone HTML](https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/latest/download/ClauseTrace-Mobile-v5.html) and open the saved file in a browser with JavaScript enabled.
 
 - **Sample case → Minimum CGPA → Read source page** opens the highlighted passage from each notice.
 - **Compare my text → Try example** shows changed lines. Replace the example with your own text or two UTF-8 TXT or Markdown files.
 - **Check files** compares two files byte for byte. For compatible same-size PNGs or JPEGs, it also highlights changed pixels.
 
-**On Windows** · Install 64-bit Python 3.12, extract the [desktop ZIP](https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/download/v5.0.0/ClauseTrace-AI-v5.zip) to a writable folder and double-click [Start-ClauseTrace.cmd](Start-ClauseTrace.cmd). The first run downloads dependencies and opens the app. Choose **Sample library → Research → Compare CGPA requirements**.
+**On Windows** · Install 64-bit Python 3.12, extract the [desktop ZIP](https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/latest/download/ClauseTrace-AI-v5.zip) to a writable folder and double-click [Start-ClauseTrace.cmd](Start-ClauseTrace.cmd). The first run downloads dependencies and opens the app. Choose **Sample library → Research → Compare CGPA requirements**.
 
 <details>
 <summary><strong>Install from source on Windows, Linux or macOS</strong></summary>
@@ -346,7 +346,7 @@ The public key inside an unfamiliar report cannot establish the signer's identit
 ---
 
 <p align="center">
-  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/tag/v5.0.0">Release v5.0.0</a> ·
+  <a href="https://github.com/riteshmahesh970-sudo/Clausetrace-ai/releases/latest">Latest release</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security and privacy</a> ·
   <a href="LICENSE">MIT license</a> ·

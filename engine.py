@@ -482,13 +482,35 @@ TIME_CUE = re.compile(
     r"weekly|monthly|end of|start of|to be announced|pending|postponed|cancelled)\b",
     re.I,
 )
+FEE_KIND = re.compile(
+    r"\b(application|admission|exam(?:ination)?|tuition|late|registration|processing|"
+    r"cancellation|renewal|delivery|service|booking|replacement)\s+(?:fees?|charges?)\b",
+    re.I,
+)
+
+
+def fee_kinds(text):
+    return {kind.casefold().replace("examination", "exam") for kind in FEE_KIND.findall(text)}
 
 
 def has_detail(q, text):
     """Filter obvious heading-only or missing-detail matches. These are conservative rules."""
+    if text.rstrip().endswith(("?", "？")):
+        return False
     if len(text.split()) <= 4 and not re.search(r"[\d.!?@]", text):
         return False
     question = q.casefold()
+    # A matching subject alone (applications, laptops) cannot supply the requested detail.
+    if re.search(r"\bfees?\b", question):
+        if not re.search(r"\b(?:fees?|costs?|charg(?:e|es|ed)|price|waived|free|payable)\b", text, re.I):
+            return False
+        requested, found = fee_kinds(question), fee_kinds(text)
+        if requested and found and requested.isdisjoint(found):
+            return False
+    if re.search(r"\bbrands?\b", question) and not re.search(
+        r"\b(?:brands?|manufacturer|make|model)\b", text, re.I
+    ):
+        return False
     if re.search(r"\b(phone|telephone|mobile|contact)\s*(number|no\b)", question):
         return bool(re.search(r"(?:\d[ +().-]*){7,}", text))
     if re.search(r"\be-?mail address\b", question):
