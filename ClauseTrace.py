@@ -23,7 +23,7 @@ try:
     from engine import Store, DATA_PATH, MAX_BYTES, ROOT, read_pages, evaluate, np
     from revisions import ReviewBook
     from report import export_html
-    from evidence import EvidenceBook
+    from evidence import ENGINE_VERSION, EvidenceBook
     from evidence_report import render_report
     from compare_files import summary as review_summary
     from verify_report import verify
@@ -103,7 +103,7 @@ def create_app(path=DATA_PATH):
             store.db.close()
 
     app = FastAPI(
-        title="ClauseTrace AI", version="5.0", docs_url=None, redoc_url=None,
+        title="ClauseTrace AI", version=ENGINE_VERSION, docs_url=None, redoc_url=None,
         openapi_url=None, lifespan=lifespan
     )
     token = secrets.token_urlsafe(24)
