@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="40" viewBox="0 0 148 40" role="img" aria-labelledby="title">
+  <title id="title">Download desktop ZIP</title>
+  <rect x=".5" y=".5" width="147" height="39" rx="9" fill="#d7dbff" stroke="#b2b8ee"/>
+  <g stroke="#232849" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="10.5" y="12.5" width="16" height="11" rx="1.75"/>
+    <path d="M18.5 24v3.5m-4 0h8M130 13v10m-4-4 4 4 4-4m-10 8h12"/>
+  </g>
+  <text x="75" y="25" text-anchor="middle" fill="#232849" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">Desktop ZIP</text>
+</svg>
