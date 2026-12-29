@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="40" viewBox="0 0 148 40" role="img" aria-labelledby="title">
+  <title id="title">Download phone HTML</title>
+  <rect x=".5" y=".5" width="147" height="39" rx="9" fill="#92efd8" stroke="#62cdb7"/>
+  <g stroke="#102f34" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="12" y="11" width="11" height="18" rx="2.5"/>
+    <path d="M17 26h1M130 13v10m-4-4 4 4 4-4m-10 8h12"/>
+  </g>
+  <text x="74" y="25" text-anchor="middle" fill="#102f34" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">Phone HTML</text>
+</svg>
