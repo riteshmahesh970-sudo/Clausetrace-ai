@@ -43,7 +43,6 @@ let state,
   hits = [],
   timer,
   seq = 0,
-  busy = false,
   answer = null,
   selected = [];
 const labels = {
@@ -263,11 +262,10 @@ function results(a, compare = false) {
  }</div>`;
 }
 async function submit(q) {
-  if (!q.trim() || busy) return;
+  const button = $("submit");
+  if (!q.trim() || !button || button.disabled) return;
   const run = ++seq,
-    compare = view === "compare",
-    button = $("submit");
-  busy = true;
+    compare = view === "compare";
   button.disabled = true;
   button.textContent = "Searching…";
   try {
@@ -281,18 +279,18 @@ async function submit(q) {
       right: sel[1],
     });
     if (run !== seq) return;
+    await refresh();
+    if (run !== seq) return;
     selected = sel;
     scope = scopeNow;
     current = q.trim();
     answer = reply;
-    await refresh();
     render();
   } catch (e) {
+    if (run !== seq) return;
     fail(e);
     button.disabled = false;
     button.textContent = compare ? "Compare" : "Search";
-  } finally {
-    busy = false;
   }
 }
 
@@ -337,7 +335,7 @@ function render() {
       v += composer(cmp);
       if (answer) {
         v +=
-          '<div class="top spread wrap" style="margin-bottom:13px"><h2>' +
+          '<div id="passages"><div class="top spread wrap" style="margin-bottom:13px"><h2>' +
           (cmp ? "Source comparison" : "Source passages") +
           '</h2><span class="small">Check the document version and open the cited page.</span></div>';
         v += cmp
@@ -354,6 +352,7 @@ function render() {
               .join("") +
             "</div>"
           : results(answer);
+        v += "</div>";
       } else if (!cmp)
         v += `<div class="spread" style="margin:39px 0 6px"><h2>Library overview</h2><button class="flat" data-go="docs">View all ${icon("arrow")}</button></div>
    <div class="small">${docs().length} document${docs().length === 1 ? "" : "s"} · ${docs().reduce((n, d) => n + d.pages, 0)} page${docs().reduce((n, d) => n + d.pages, 0) === 1 ? "" : "s"}${demo ? " · Fictional samples" : ""}</div>${fileList()}</div>`;
@@ -366,13 +365,24 @@ function render() {
   if (view === "research") bindResearch();
   if (view === "inspect") bindInspection();
   if (view === "evidence") drawWires();
-  if ($("query"))
+  if ($("query")) {
+    $("q").oninput = () => {
+      seq++;
+      const button = $("submit");
+      if (button.disabled) {
+        button.disabled = false;
+        button.textContent = cmp ? "Compare" : "Search";
+      }
+      if ($("passages")) $("passages").hidden = $("q").value.trim() !== current;
+    };
     $("query").onsubmit = (e) => {
       e.preventDefault();
       submit($("q").value);
     };
+  }
   if ($("scope"))
     $("scope").onchange = () => {
+      seq++;
       scope = $("scope").value;
       current = $("q").value;
       answer = null;
@@ -382,6 +392,7 @@ function render() {
   for (const id of ["doc0", "doc1"])
     if ($(id))
       $(id).onchange = () => {
+        seq++;
         selected = [$("doc0").value, $("doc1").value];
         current = $("q").value;
         answer = null;

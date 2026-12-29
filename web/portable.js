@@ -26,15 +26,18 @@ const Portable = (() => {
     const matched = labels.filter(([, rule]) => rule.test(text));
     return matched.length === 1 ? matched[0][0] : "";
   }
+  function linesOf(input) {
+    if (!input.trim()) throw Error("Add text for both documents.");
+    if (input.length > 64000 || input.includes("\0"))
+      throw Error("Use readable text up to 64,000 characters per document.");
+    const lines = input.split(/\r\n?|\n/);
+    if (lines.length > 500) throw Error("Use up to 500 lines per document.");
+    return lines;
+  }
   function compare(a, b) {
     const items = new Map();
     for (const [side, input] of [["a", a], ["b", b]]) {
-      if (!input.trim()) throw Error("Add text for both documents.");
-      if (input.length > 64000 || input.includes("\0"))
-        throw Error("Use readable text up to 64,000 characters per document.");
-      const lines = input.split(/\r\n?|\n/);
-      if (lines.length > 500) throw Error("Use up to 500 lines per document.");
-      lines.forEach((original, i) => {
+      linesOf(input).forEach((original, i) => {
         const text = original.trim().replace(/\s+/gu, " ");
         if (!text) return;
         const label = labelFor(text);
@@ -51,14 +54,20 @@ const Portable = (() => {
     })).sort((a, b) => Number(a.status === "Same wording") - Number(b.status === "Same wording"));
   }
   function identical(a, b) {
-    return a.length === b.length && a.every((value, i) => value === b[i]);
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
   }
 
   function highlight(original, copy) {
     let count = 0;
     for (let i = 0; i < copy.length; i += 4) {
-      if (Math.max(...[0, 1, 2].map(k => Math.abs(original[i + k] - copy[i + k]))) >= 24) {
-        copy.set([213, 31, 69], i);
+      if (Math.abs(original[i] - copy[i]) >= 24 ||
+          Math.abs(original[i + 1] - copy[i + 1]) >= 24 ||
+          Math.abs(original[i + 2] - copy[i + 2]) >= 24) {
+        copy[i] = 213;
+        copy[i + 1] = 31;
+        copy[i + 2] = 69;
         count++;
       } else {
         const grey = Math.round((copy[i] + copy[i + 1] + copy[i + 2]) / 3);
@@ -84,7 +93,7 @@ const Portable = (() => {
       pos += 2 + size;
     }
   }
-  return { compare, identical, highlight, dimensions };
+  return { linesOf, compare, identical, highlight, dimensions };
 })();
 
 if (typeof module !== "undefined") module.exports = Portable;
@@ -125,11 +134,19 @@ if (typeof document !== "undefined") {
     el("results").replaceChildren();
     el("findings").hidden = true;
   }
+  const blocked = new Set();
   for (const id of ["a", "b"]) {
     const input = el(id);
     const fileInput = el("file-" + id);
+    const status = (message) => {
+      if (message) blocked.add(id);
+      else blocked.delete(id);
+      el("status-" + id).textContent = message;
+      el("compare").disabled = blocked.size > 0;
+    };
     const refresh = () => {
       clearResults();
+      status("");
       el("length-" + id).textContent = input.value.length.toLocaleString() + " characters";
     };
     let edit = 0;
@@ -140,16 +157,18 @@ if (typeof document !== "undefined") {
       fileInput.value = "";
       if (!file) return;
       const n = ++edit;
+      clearResults();
+      status("Reading document " + id.toUpperCase() + "…");
       try {
         if (file.size > 256000 || !/\.(txt|md)$/i.test(file.name)) throw Error();
         const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-        if (text.length > 64000 || text.includes("\0")) throw Error();
         if (edit !== n) return;
+        Portable.linesOf(text);
         input.value = text;
         refresh();
       } catch {
-        if (edit === n) el("message").textContent =
-          "Choose a UTF-8 TXT or Markdown file up to 64,000 characters.";
+        if (edit === n) status("Document " + id.toUpperCase() +
+          " was not replaced. Choose a nonempty UTF-8 TXT or MD file (up to 500 lines and 64,000 characters) or edit the text to continue.");
       }
     };
   }

@@ -62,7 +62,9 @@
     .editor button,.minor {background:var(--soft);padding:8px 12px}
     textarea {width:100%;min-height:155px;border:1px solid #b5cccb;border-radius:9px;padding:12px;margin:8px 0 0;resize:vertical;line-height:1.4;color:var(--ink)}
     .actions {margin-bottom:14px}
-    #message {color:#932e09;font-weight:600}
+    #message,.editor [role=alert] {color:#932e09;font-weight:600}
+    .editor [role=alert]:not(:empty) {display:block;margin-top:6px}
+    button:disabled {opacity:.55;cursor:not-allowed}
     #findings {scroll-margin:18px;margin-top:25px}
     #findings>.counter {margin-bottom:12px}
     #findings label {display:flex;gap:8px;align-items:center;font-size:14px}
@@ -123,7 +125,7 @@
       </svg>
       <span>ClauseTrace <em>AI</em></span>
     </div>
-    <span class="version">Offline · v5</span>
+    <span class="version">Offline · v5.0.1</span>
   </div></header>
   <main>
     <noscript>Open this file in a browser with JavaScript enabled to compare text. You can read all four sample fields below.</noscript>
@@ -167,12 +169,14 @@
           <input type="file" id="file-a" hidden accept=".txt,.md">
           <textarea id="a" rows="4" autocomplete="off" spellcheck="false" placeholder="Minimum CGPA: 7.5&#10;Notice period: 21 days"></textarea>
           <small id="length-a">0 characters</small>
+          <small id="status-a" role="alert"></small>
         </div>
         <div class="editor">
           <div class="counter"><label for="b">Document B</label><button id="pick-b">Open TXT / MD</button></div>
           <input type="file" id="file-b" hidden accept=".txt,.md">
           <textarea id="b" rows="4" autocomplete="off" spellcheck="false" placeholder="Minimum CGPA: 7.0&#10;Notice period: 1 day"></textarea>
           <small id="length-b">0 characters</small>
+          <small id="status-b" role="alert"></small>
         </div>
       </div>
       <div class="actions">
