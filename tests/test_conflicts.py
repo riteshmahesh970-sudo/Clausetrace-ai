@@ -6,6 +6,21 @@ from evidence import EvidenceBook, extract, period
 
 
 class NumberTests(unittest.TestCase):
+    def test_do_not_guess_numbers_from_partial_or_ambiguous_values(self):
+        for text in ("Minimum CGPA: 7,5", "Minimum CGPA: 7/10.5", "Minimum CGPA: -5",
+                     "Minimum CGPA: 7.5-8.5", "Minimum attendance: 7,5%",
+                     "Minimum attendance: -5%", "Application fee was ₹500, now 750.",
+                     "Application fee: -₹500", "Minimum CGPA: 7%"):
+            with self.subTest(text=text):
+                self.assertEqual(extract([text]), ([], 1))
+
+    def test_pay_frequency_abbreviations(self):
+        for suffix, frequency in (("/yr", "year"), (" a month", "month"),
+                                  (" per semester", "semester"), (" / hr", "hour")):
+            with self.subTest(suffix=suffix):
+                row = extract(["Stipend: ₹10,000" + suffix])[0][0]
+                self.assertEqual(row["value"], "INR 10,000 / " + frequency)
+
     def test_normalize_compounds(self):
         for text, expected in (
             ("twenty-one days", "21 days"),
@@ -83,3 +98,16 @@ class ConflictTests(unittest.TestCase):
         r = self.compare(first, "Notice period is thirty days.")
         self.assertEqual(r["groups"][0]["status"], "context")
         self.assertEqual(r["sources"][0]["skipped_fields"], {"notice": 1})
+
+    def test_extras_and_missing_units_require_review(self):
+        for base, extra in (("Application fee: ₹500", " + 18% GST"),
+                            ("Application fee: ₹500", " plus tax"),
+                            ("Application fee: ₹500", " per semester"),
+                            ("Application fee: ₹500", " per applicant"),
+                            ("Stipend: ₹10,000", "/yr"),
+                            ("Minimum attendance: 75%", " of 120 classes"),
+                            ("Notice period: 15 days", " from signing")):
+            with self.subTest(extra=extra):
+                group = self.compare(base, base + extra)["groups"][0]
+                self.assertEqual(group["status"], "context")
+                self.assertEqual(group["refs"][-1]["quote"], base + extra)
